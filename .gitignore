@@ -24,6 +24,7 @@ skill-updates/
 .playwright-mcp/
 .local/
 graphify-out/
+.claude/skills/
 .fallow/
 
 # coverage
