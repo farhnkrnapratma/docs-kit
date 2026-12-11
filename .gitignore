@@ -25,6 +25,7 @@ skill-updates/
 .local/
 graphify-out/
 .claude/skills/
+.agents/skills/
 .fallow/
 
 # coverage
