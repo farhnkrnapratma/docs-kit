@@ -62,6 +62,7 @@ Element.prototype.animate = function animate(_frames: unknown, options?: unknown
 const modules = new URL('../node_modules/', import.meta.url).pathname;
 const redirects: Record<string, string> = {
     svelte: 'svelte/src/index-client.js',
+    'svelte/internal/init-operations': 'svelte/src/internal/init-operations.js',
     'svelte/legacy': 'svelte/src/legacy/legacy-client.js',
     'svelte/reactivity': 'svelte/src/reactivity/index-client.js',
     'svelte/store': 'svelte/src/store/index-client.js'
