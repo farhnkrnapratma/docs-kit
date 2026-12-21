@@ -9,10 +9,6 @@ executors:
         docker:
             - image: cimg/node:24.22
         resource_class: medium
-    node-large:
-        docker:
-            - image: cimg/node:24.22
-        resource_class: large
 
 commands:
     setup-bun:
@@ -41,13 +37,14 @@ jobs:
     reuse:
         docker:
             - image: cimg/python:3.12
+        resource_class: small
         steps:
             - checkout
             - run: pip install --quiet reuse==6.3.0
             - run: reuse lint
 
     check:
-        executor: node-large
+        executor: node
         steps:
             - checkout
             - setup-bun
@@ -62,19 +59,6 @@ jobs:
                       - ~/.bun/install/cache
             - run: bunx biome ci
             - run: bun run typecheck
-            - run: bun run test
-            - run: bun audit --audit-level=high
-
-    coverage:
-        executor: node-large
-        steps:
-            - checkout
-            - setup-bun
-            - restore_cache:
-                  keys:
-                      - bun-v1-{{ checksum "bun.lock" }}
-                      - bun-v1-
-            - run: bun install --frozen-lockfile
             - run: bun run coverage
             - run:
                   name: Upload coverage to Codecov
@@ -85,10 +69,12 @@ jobs:
                       chmod +x codecov
                       ./codecov upload-process --fail-on-error --disable-search --git-service github \
                           --slug farhnkrnapratma/docs-kit --file coverage/lcov.info
+            - run: bun audit --audit-level=high
 
     secrets:
         docker:
             - image: cimg/python:3.12
+        resource_class: small
         steps:
             - setup-trufflehog
             # CircleCI checks out a blobless clone, so trufflehog scans a full clone instead
@@ -100,6 +86,7 @@ jobs:
 
     commitlint:
         executor: node
+        resource_class: small
         steps:
             - checkout
             - setup-bun
@@ -142,8 +129,7 @@ workflows:
     ci:
         jobs:
             - reuse
-            - check
-            - coverage:
+            - check:
                   context: codecov
             - secrets
             - commitlint
