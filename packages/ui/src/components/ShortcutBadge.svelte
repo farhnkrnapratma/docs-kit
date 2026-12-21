@@ -67,7 +67,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         {#each labels as label, index (`${index}-${label.text}`)}
             <kbd class={cn(KEY_SEGMENT_CLASS, tone)}>
                 {#if label.icon}
-                    {@const Icon = KEY_ICONS[label.icon]}
+                    {const Icon = $derived(KEY_ICONS[label.icon])}
                     <Icon class="size-2.5" />
                 {:else}
                     {label.text}

@@ -9,7 +9,9 @@ const { scrollStore } = await import('../packages/ui/src/stores/scrollStore.svel
 const { platformStore } = await import('../packages/ui/src/stores/platformStore.svelte.ts');
 const { readingModeStore } = await import('../packages/ui/src/stores/readingModeStore.svelte.ts');
 const { shortcutStore } = await import('../packages/ui/src/stores/shortcutStore.svelte.ts');
-const { autoResize, portal, staggerChildren } = await import('../packages/ui/src/utils/actions.ts');
+const { autoResize, portal, staggerChildren } = await import(
+    '../packages/ui/src/utils/attachments.ts'
+);
 const { copyText, downloadUrl } = await import('../packages/ui/src/utils/fileActions.ts');
 const { focusScope } = await import('../packages/ui/src/utils/focusScope.ts');
 
@@ -159,12 +161,12 @@ describe('file actions', () => {
     });
 });
 
-describe('actions', () => {
+describe('attachments', () => {
     test('autoResize follows the content height', async () => {
         const area = document.createElement('textarea');
         document.body.append(area);
         Object.defineProperty(area, 'scrollHeight', { value: 120, configurable: true });
-        const action = autoResize(area, 'x');
+        const detach = autoResize('x')(area) as () => void;
         await wait(150);
         expect(area.style.height).toBe('120px');
         Object.defineProperty(area, 'scrollHeight', { value: 0, configurable: true });
@@ -172,39 +174,54 @@ describe('actions', () => {
         expect(area.style.height).toBe('auto');
         area.dispatchEvent(new window.Event('change'));
         FakeResizeObserver.instances[0].callback([]);
-        action.update('y');
+        detach();
+        Object.defineProperty(area, 'scrollHeight', { value: 80, configurable: true });
+        area.dispatchEvent(new window.Event('input'));
+        expect(area.style.height).toBe('auto');
+        const reattached = autoResize('y')(area) as () => void;
         await wait(20);
-        action.destroy();
+        expect(area.style.height).toBe('80px');
+        reattached();
     });
 
     test('staggerChildren numbers children and keeps them numbered', async () => {
         const list = document.createElement('ul');
         list.innerHTML = '<li></li><li></li>';
         document.body.append(list);
-        const action = staggerChildren(list);
+        const detach = staggerChildren(list) as () => void;
         expect((list.children[1] as HTMLElement).style.getPropertyValue('--stagger-i')).toBe('1');
         list.append(document.createElement('li'));
         await wait(20);
         expect((list.children[2] as HTMLElement).style.getPropertyValue('--stagger-i')).toBe('2');
-        action.destroy();
+        detach();
+        list.append(document.createElement('li'));
+        await wait(20);
+        expect((list.children[3] as HTMLElement).style.getPropertyValue('--stagger-i')).toBe('');
     });
 
     test('portal moves a node to a target and back out', () => {
         document.body.innerHTML = '<div id="a"></div><div id="b"></div><p id="n"></p>';
         const node = document.getElementById('n') as HTMLElement;
-        const action = portal(node, '#a');
+        const detach = portal('#a')(node) as () => void;
         expect(node.parentElement?.id).toBe('a');
-        action.update('#b');
+        detach();
+        expect(node.isConnected).toBe(false);
+        const toB = portal('#b')(node) as () => void;
         expect(node.parentElement?.id).toBe('b');
-        action.update('#b');
-        action.update();
+        toB();
+        const toBody = portal()(node) as () => void;
         expect(node.parentElement).toBe(document.body);
-        const other = portal(document.createElement('i'), document.getElementById('a')!);
-        const fallback = portal(document.createElement('i'), '#missing');
-        other.destroy();
-        fallback.destroy();
-        action.destroy();
-        action.destroy();
+        const element = document.createElement('i');
+        const other = portal(document.getElementById('a')!)(element) as () => void;
+        expect(element.parentElement?.id).toBe('a');
+        const missing = document.createElement('i');
+        const fallback = portal('#missing')(missing) as () => void;
+        expect(missing.parentElement).toBe(document.body);
+        other();
+        fallback();
+        toBody();
+        toBody();
+        expect(node.isConnected).toBe(false);
     });
 });
 
@@ -213,7 +230,7 @@ describe('focusScope', () => {
         document.body.innerHTML =
             '<div id="scope"><button id="in"></button></div><button id="out"></button>';
         const node = document.getElementById('scope') as HTMLElement;
-        const action = focusScope(node, 'editor');
+        let detach = focusScope('editor')(node) as () => void;
         const pushed: string[] = [];
         const popped: string[] = [];
         const push = shortcutStore.pushScope;
@@ -228,11 +245,13 @@ describe('focusScope', () => {
             node.dispatchEvent(new window.Event('pointerenter'));
             await wait();
             expect(pushed).toEqual(['editor']);
-            action.update('editor');
-            action.update('viewer');
+            detach();
+            await wait();
+            expect(popped).toEqual(['editor']);
+            detach = focusScope('viewer')(node) as () => void;
+            node.dispatchEvent(new window.Event('pointerenter'));
             await wait();
             expect(pushed).toEqual(['editor', 'viewer']);
-            expect(popped).toEqual(['editor']);
             const inner = document.getElementById('in') as HTMLElement;
             inner.dispatchEvent(new window.FocusEvent('focusin', { bubbles: true }));
             node.dispatchEvent(new window.Event('pointerleave'));
@@ -252,7 +271,7 @@ describe('focusScope', () => {
             expect(popped).toEqual(['editor', 'viewer']);
             node.dispatchEvent(new window.Event('pointerenter'));
             await wait();
-            action.destroy();
+            detach();
             await wait();
             expect(popped.at(-1)).toBe('viewer');
         } finally {
