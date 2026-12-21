@@ -30,11 +30,10 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 <script lang="ts">
     import { tick, type Snippet } from 'svelte';
-    import { fromAction } from 'svelte/attachments';
     import { Check, ChevronDown, Square, SquareCheck } from '@lucide/svelte';
     import { cn } from '../utils/cn';
     import { MENU_ITEM_TONE_CLASSES } from '../utils/menuItemStyles';
-    import { portal } from '../utils/actions';
+    import { portal } from '../utils/attachments';
     import { focusScope } from '../utils/focusScope';
     import { popoverPosition } from '../utils/popoverPosition';
     import { shortcut } from '../utils/shortcut.svelte';
@@ -275,7 +274,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 {#if isOpen && anchor}
     <button
-        use:portal
+        {@attach portal()}
         type="button"
         tabindex="-1"
         class="fixed inset-0 z-105 cursor-default"
@@ -283,17 +282,17 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         aria-label="Close menu"></button>
 
     <div
-        use:portal
-        use:popoverPosition={{
+        {@attach portal()}
+        {@attach popoverPosition({
             placement,
             offset: 8,
             padding: 8,
             strategy: 'fixed',
             anchor,
             matchWidth: !trigger
-        }}
+        })}
         {@attach focusInitial}
-        {@attach shortcutScope ? fromAction(focusScope, () => shortcutScope as string) : undefined}
+        {@attach shortcutScope ? focusScope(shortcutScope as string) : undefined}
         role={menuRole}
         tabindex="-1"
         aria-label={ariaLabel ?? (label || placeholder)}
@@ -312,7 +311,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
                         type="button"
                         role="menuitem"
                         disabled={action.disabled}
-                        use:shortcut={action.shortcut ?? { disabled: true }}
+                        {@attach shortcut(action.shortcut ?? { disabled: true })}
                         onclick={() => runAction(action)}
                         class={cn(
                             'relative flex w-full cursor-pointer items-center gap-2 text-left text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
@@ -329,7 +328,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         {:else}
             <div class="flex max-h-64 flex-col overflow-y-auto">
                 {#each options as option (option.value)}
-                    {@const selected = isSelected(option.value)}
+                    {const selected = $derived(isSelected(option.value))}
                     <button
                         type="button"
                         role="option"

@@ -4,7 +4,7 @@
 
 import { afterEach, expect, test } from 'bun:test';
 import { flushSync, mount, unmount } from 'svelte';
-import { portal } from '../packages/ui/src/utils/actions.ts';
+import { portal } from '../packages/ui/src/utils/attachments.ts';
 import { popoverPosition } from '../packages/ui/src/utils/popoverPosition.ts';
 import { codeBlockPrefsStore } from '../packages/dom/src/codeBlockPrefsStore.svelte.ts';
 
@@ -29,24 +29,24 @@ function render(component: never, props: Record<string, unknown>) {
     return target;
 }
 
-test('portal update accepts an element as well as a selector', () => {
+test('portal accepts an element as well as a selector', () => {
     const node = document.createElement('p');
     const box = document.createElement('section');
     document.body.append(box);
-    const action = portal(node);
-    action.update(box);
+    const detach = portal(box)(node);
     expect(node.parentElement).toBe(box);
-    action.destroy();
+    detach?.();
+    expect(node.isConnected).toBe(false);
 });
 
 test('a detached popover measures against the document', async () => {
     const anchor = document.createElement('button');
     document.body.append(anchor);
     const node = document.createElement('div');
-    const action = popoverPosition(node, { anchor });
+    const detach = popoverPosition({ anchor })(node);
     await new Promise(resolve => setTimeout(resolve, 40));
     expect(node.getAttribute('data-placement')).not.toBeNull();
-    action.destroy();
+    detach?.();
 });
 
 test('code block preferences stop listening and drop the callback on cleanup', () => {

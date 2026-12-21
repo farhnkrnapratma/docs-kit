@@ -39,7 +39,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
             {/if}
             <ul class="flex flex-col">
                 {#each links as link (link.href)}
-                    {@const active = isCurrentPath(link.href, current)}
+                    {const active = $derived(isCurrentPath(link.href, current))}
                     <li>
                         <a
                             href={link.href}

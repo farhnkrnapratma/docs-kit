@@ -45,7 +45,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
             aria-label="Main"
             class="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto">
             {#each links as link (link.href)}
-                {@const active = isCurrentPath(link.href, current)}
+                {const active = $derived(isCurrentPath(link.href, current))}
                 <a
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
