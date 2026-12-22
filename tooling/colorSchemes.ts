@@ -434,7 +434,7 @@ export async function resolveSchemes(): Promise<
 const CSS_HEADER = `/*
  * SPDX-FileCopyrightText: 2026 Farhan Kurnia Pratama
  *
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 `;
 
@@ -498,7 +498,7 @@ export function renderCatalog(schemes: Awaited<ReturnType<typeof resolveSchemes>
     );
     return `// SPDX-FileCopyrightText: 2026 Farhan Kurnia Pratama
 //
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT OR Apache-2.0
 
 import type { ColorScheme } from './colorSchemes.ts';
 
