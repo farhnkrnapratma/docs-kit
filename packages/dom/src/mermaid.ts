@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 import { isSafeSvg, type SvgSource } from './svgSafety';
-import { themeToken, type EffectiveTheme } from '@farhnkrnapratma/docs-ui/themeColors.ts';
+import { themeToken } from '@farhnkrnapratma/docs-ui/themeColors.ts';
+import type { ColorScheme } from '@farhnkrnapratma/docs-ui/colorSchemes.ts';
+import { themeStore } from '@farhnkrnapratma/docs-ui/stores/themeStore.svelte.ts';
 
 let mermaidInstance: typeof import('mermaid').default | null = null;
 let themeObserverInitialized = false;
@@ -18,7 +20,7 @@ export async function getMermaid(isDark = true) {
         startOnLoad: false,
         securityLevel: 'strict',
         theme: 'base',
-        themeVariables: mermaidTheme(isDark ? 'dark' : 'light')
+        themeVariables: mermaidTheme(themeStore.schemeFor(isDark ? 'dark' : 'light'))
     });
 
     return mermaidInstance;
@@ -29,8 +31,8 @@ function sansFontFamily() {
     return getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim();
 }
 
-function mermaidTheme(theme: EffectiveTheme) {
-    const color = (name: string) => themeToken(`--color-${name}`, theme);
+function mermaidTheme(scheme: ColorScheme) {
+    const color = (name: string) => themeToken(`--color-${name}`, scheme);
     const node = color('surface-subtle');
     const border = color('line-strong');
     const text = color('fg');
@@ -38,7 +40,7 @@ function mermaidTheme(theme: EffectiveTheme) {
     const label = color('on-accent');
     const series = [accent, color('discovery'), color('warning'), color('danger')];
     return {
-        darkMode: theme === 'dark',
+        darkMode: scheme.mode === 'dark',
         background: 'transparent',
         mainBkg: node,
         nodeBkg: node,
@@ -98,7 +100,10 @@ export function initMermaidThemeObserver() {
         );
     });
 
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'data-scheme']
+    });
 }
 
 function isUnsupported(error: unknown) {

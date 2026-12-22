@@ -17,15 +17,15 @@ function enhanceMarkdownDetails(container: ParentNode) {
         if (!summary) return;
         details.dataset.mdrsEnhanced = 'true';
         const scope = nextCodeScope('details');
-        focusScope(details, scope);
+        focusScope(scope)(details);
         const title =
             summary.querySelector('.mdrs-details-title')?.textContent?.trim() || 'section';
-        shortcut(summary, {
+        shortcut({
             combo: 'E',
             label: `Expand or collapse ${title}`,
             scope,
             placement: 'trailing'
-        });
+        })(summary);
     });
 }
 
@@ -37,7 +37,11 @@ export interface MarkdownEnhanceOptions {
 
 export async function enhanceMarkdownContent(options: MarkdownEnhanceOptions = {}) {
     const container = (options.container as HTMLElement) || document.body;
-    const isDark = options.isDark ?? document.documentElement.classList.contains('dark');
+    const isDark =
+        options.isDark ??
+        (typeof document !== 'undefined'
+            ? document.documentElement.classList.contains('dark')
+            : true);
     const onCopy = options.onCodeCopy || (() => {});
 
     enhanceCodeBlocks(onCopy, container);

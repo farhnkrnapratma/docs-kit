@@ -5,6 +5,7 @@
 import hljs from 'highlight.js';
 import { codeBlockPrefsStore } from './codeBlockPrefsStore.svelte';
 import { readingModeStore } from '@farhnkrnapratma/docs-ui/stores/readingModeStore.svelte.ts';
+import { themeStore } from '@farhnkrnapratma/docs-ui/stores/themeStore.svelte.ts';
 import { getDownloadFilename, sanitizeFilename } from './codeBlockExtensions';
 import { cn } from '@farhnkrnapratma/docs-ui/utils/cn.ts';
 import { createCodeScrollbar } from './codeScrollbar';
@@ -23,80 +24,12 @@ export function nextCodeScope(prefix: string) {
 
 export type CodeColorScheme = 'auto' | 'light' | 'dark';
 
-export const HLJS_THEME_BASIS: Record<'light' | 'dark', string> = {
-    light: 'github',
-    dark: 'github-dark'
-};
-
 export function resolveHljsTheme(
     siteIsDark: boolean,
     colorScheme: CodeColorScheme
 ): 'light' | 'dark' {
     const isDark = colorScheme === 'auto' ? siteIsDark : colorScheme === 'dark';
     return isDark ? 'dark' : 'light';
-}
-
-const hljsThemeStylesheets: Record<string, () => Promise<string>> = {
-    github: () => import('highlight.js/styles/github.css?url').then(m => m.default),
-    'github-dark': () => import('highlight.js/styles/github-dark.css?url').then(m => m.default)
-};
-
-let hljsThemeLink: HTMLLinkElement | null = null;
-let loadedHljsThemeName: string | null = null;
-let loadingHljsThemeName: string | null = null;
-let loadingHljsTheme: Promise<void> | null = null;
-let hljsThemeRequestId = 0;
-
-export function ensureHljsThemeStylesheet(effectiveTheme: 'light' | 'dark'): Promise<void> {
-    const themeName = HLJS_THEME_BASIS[effectiveTheme];
-    if (themeName === loadedHljsThemeName) return Promise.resolve();
-    if (themeName === loadingHljsThemeName && loadingHljsTheme) {
-        return loadingHljsTheme;
-    }
-
-    const loadUrl = hljsThemeStylesheets[themeName];
-    if (!loadUrl) {
-        console.error(`Unknown highlight.js theme: "${themeName}"`);
-        return Promise.resolve();
-    }
-
-    loadingHljsThemeName = themeName;
-    const requestId = ++hljsThemeRequestId;
-    const settle = (loaded: boolean) => {
-        if (requestId !== hljsThemeRequestId) return;
-        if (loaded) loadedHljsThemeName = themeName;
-        loadingHljsThemeName = null;
-        loadingHljsTheme = null;
-        if (loaded) refreshCodeBlockPrefs();
-    };
-    loadingHljsTheme = loadUrl()
-        .then(
-            href =>
-                new Promise<boolean>(resolve => {
-                    if (!hljsThemeLink) {
-                        hljsThemeLink = document.createElement('link');
-                        hljsThemeLink.rel = 'stylesheet';
-                        document.head.appendChild(hljsThemeLink);
-                    }
-                    const link = hljsThemeLink;
-                    const done = (loaded: boolean) => {
-                        link.removeEventListener('load', onLoad);
-                        link.removeEventListener('error', onError);
-                        resolve(loaded);
-                    };
-                    const onLoad = () => done(true);
-                    const onError = () => done(false);
-                    link.addEventListener('load', onLoad);
-                    link.addEventListener('error', onError);
-                    link.href = href;
-                })
-        )
-        .catch(error => {
-            console.error(`Could not load the "${themeName}" highlight.js theme:`, error);
-            return false;
-        })
-        .then(settle);
-    return loadingHljsTheme;
 }
 
 export function applyCodeThemeVariables(target: HTMLElement, source: HTMLElement) {
@@ -107,7 +40,7 @@ export function applyCodeThemeVariables(target: HTMLElement, source: HTMLElement
     target.style.setProperty('--code-theme-fg', themeForeground);
     target.style.setProperty(
         '--code-theme-muted',
-        `color-mix(in srgb, ${themeForeground} 60%, ${themeBackground})`
+        `color-mix(in srgb, ${themeForeground} 80%, ${themeBackground})`
     );
 
     const themed = target.closest<HTMLElement>('[data-mdrs-code-theme], [data-code-theme]');
@@ -282,27 +215,27 @@ export function bindCodeTheme(container: HTMLElement, body: HTMLElement, themed:
             document.documentElement.classList.contains('dark'),
             codeBlockPrefsStore.current.colorScheme
         );
-        for (const element of [container, body, ...themed])
-            element.setAttribute('data-mdrs-code-theme', effectiveTheme);
+        for (const element of [container, body, ...themed]) markCodeTheme(element, effectiveTheme);
         applyCodeThemeVariables(container, body);
-        ensureHljsThemeStylesheet(effectiveTheme).then(() =>
-            applyCodeThemeVariables(container, body)
-        );
     };
     apply();
     registerPrefsListener(apply, container);
+}
+
+export function markCodeTheme(element: HTMLElement, effectiveTheme: 'light' | 'dark') {
+    element.setAttribute('data-mdrs-code-theme', effectiveTheme);
+    element.setAttribute('data-scheme', themeStore.schemeFor(effectiveTheme).id);
 }
 
 function ensureSiteThemeObserver() {
     if (siteThemeObserverAttached) return;
     siteThemeObserverAttached = true;
 
-    const observer = new MutationObserver(() => {
-        if (codeBlockPrefsStore.current.colorScheme === 'auto') {
-            refreshCodeBlockPrefs();
-        }
+    const observer = new MutationObserver(refreshCodeBlockPrefs);
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'data-scheme']
     });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 }
 
 function buildMenuCheckboxRow(label: string, getChecked: () => boolean, onToggle: () => void) {
@@ -442,7 +375,7 @@ export function createCodeActionControls(
     kebabWrapper.appendChild(kebabPanel);
 
     function syncKebabTheme(theme: 'light' | 'dark') {
-        kebabPanel.setAttribute('data-mdrs-code-theme', theme);
+        markCodeTheme(kebabPanel, theme);
     }
 
     function closeKebab() {
@@ -534,7 +467,7 @@ export function createCodeActionControls(
     if (shortcutScope) {
         const bind = (node: HTMLElement, params: ShortcutParams) =>
             queueMicrotask(() => {
-                if (node.isConnected) shortcut(node, params);
+                if (node.isConnected) shortcut(params)(node);
             });
         const blockKey = (
             node: HTMLElement,
@@ -639,6 +572,7 @@ export function enhanceCodeBlocks(
         const pre = el as HTMLElement;
         if (pre.dataset.mdrsEnhanced === 'true') return;
         pre.dataset.mdrsEnhanced = 'true';
+        pre.tabIndex = 0;
 
         const isInsideTabs = !!pre.closest('.mdrs-snippets');
         const codeElement = pre.querySelector('code');
@@ -716,7 +650,7 @@ export function enhanceCodeBlocks(
         }
 
         pre.parentNode?.insertBefore(codeContainer, pre);
-        if (blockScope) focusScope(codeContainer, blockScope);
+        if (blockScope) focusScope(blockScope)(codeContainer);
         if (headerBar) codeContainer.appendChild(headerBar);
         codeContainer.appendChild(codeBody);
 
@@ -769,7 +703,6 @@ export function enhanceCodeBlocks(
         pre.style.paddingBottom = '0.375rem';
         pre.style.flex = '1 1 0%';
 
-        pre.tabIndex = 0;
         codeBody.appendChild(pre);
 
         const syncGutterRowHeights = () => {
@@ -814,27 +747,20 @@ export function enhanceCodeBlocks(
                 typeof document !== 'undefined' &&
                 document.documentElement.classList.contains('dark');
             const effectiveTheme = resolveHljsTheme(isSiteDark, prefs.colorScheme);
-            codeContainer.setAttribute('data-mdrs-code-theme', effectiveTheme);
-            codeBody.setAttribute('data-mdrs-code-theme', effectiveTheme);
-            wrapperBar.setAttribute('data-mdrs-code-theme', effectiveTheme);
+            markCodeTheme(codeContainer, effectiveTheme);
+            markCodeTheme(codeBody, effectiveTheme);
+            markCodeTheme(wrapperBar, effectiveTheme);
             applyCodeThemeVariables(codeContainer, codeBody);
 
             const tabContainer = pre.closest<HTMLElement>('.mdrs-snippets');
             if (tabContainer) {
-                tabContainer.setAttribute('data-mdrs-code-theme', effectiveTheme);
+                markCodeTheme(tabContainer, effectiveTheme);
                 applyCodeThemeVariables(tabContainer, codeBody);
                 const tabHeader = tabContainer.querySelector<HTMLElement>('.mdrs-snippets-header');
                 if (tabHeader) {
-                    tabHeader.setAttribute('data-mdrs-code-theme', effectiveTheme);
+                    markCodeTheme(tabHeader, effectiveTheme);
                 }
             }
-
-            ensureHljsThemeStylesheet(effectiveTheme).then(() => {
-                applyCodeThemeVariables(codeContainer, codeBody);
-                if (tabContainer) {
-                    applyCodeThemeVariables(tabContainer, codeBody);
-                }
-            });
 
             if (headerControlsResult) {
                 headerControlsResult.applyPrefs();
@@ -844,7 +770,7 @@ export function enhanceCodeBlocks(
             const isMinimal = readingModeStore.active || prefs.minimal;
 
             if (!isInsideTabs && headerBar && leftSpan) {
-                headerBar.setAttribute('data-mdrs-code-theme', effectiveTheme);
+                markCodeTheme(headerBar, effectiveTheme);
                 if (isMinimal) {
                     headerBar.className =
                         lineCount === 1

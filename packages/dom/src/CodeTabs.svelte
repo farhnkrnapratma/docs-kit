@@ -130,7 +130,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         </div>
         <div class="mdrs-snippets-actions">
             {#if current.downloadUrl}
-                {@const url = current.downloadUrl}
+                {const url = $derived(current.downloadUrl)}
                 <button
                     type="button"
                     class={CODE_ICON_BUTTON_CLASS}
@@ -175,6 +175,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
                 </div>
             {/if}
             <pre
+                tabindex="0"
                 class="m-0 min-w-0 flex-1 scrollbar-none overflow-x-auto rounded-none border-0 bg-transparent px-0 pt-0 pb-1.5 font-mono text-code leading-snug whitespace-pre [-ms-overflow-style:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"><code
                     ><div
                         class={cn(
