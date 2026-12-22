@@ -1,6 +1,6 @@
 {
     "name": "@mdrs/dom",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "description": "Browser enhancements for MDRS HTML: highlighted code blocks, tabs, charts, Mermaid diagrams drawn by pelers, and heading anchors.",
     "license": "MIT OR Apache-2.0",
     "author": "Farhan Kurnia Pratama",
@@ -12,7 +12,9 @@
     "homepage": "https://github.com/farhnkrnapratma/docs-kit#readme",
     "bugs": "https://github.com/farhnkrnapratma/docs-kit/issues",
     "type": "module",
-    "sideEffects": ["**/*.css"],
+    "sideEffects": [
+        "**/*.css"
+    ],
     "svelte": "./src/index.ts",
     "exports": {
         ".": {
@@ -24,7 +26,9 @@
         "./*.ts": "./src/*.ts",
         "./*.css": "./src/*.css"
     },
-    "files": ["src"],
+    "files": [
+        "src"
+    ],
     "dependencies": {
         "@farhnkrnapratma/docs-ui": "workspace:^",
         "@farhnkrnapratma/pelers": "^1.0.0-alpha4",
