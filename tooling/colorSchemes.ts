@@ -28,9 +28,7 @@ export const OUTPUTS = {
 } as const;
 
 type Source =
-    | { base16: string }
-    | { hljs: string; palette: Base16Palette }
-    | { palette: Base16Palette };
+    { base16: string } | { hljs: string; palette: Base16Palette } | { palette: Base16Palette };
 
 interface SchemeSpec {
     id: string;
