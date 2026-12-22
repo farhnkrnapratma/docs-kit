@@ -2,9 +2,10 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-const browser = typeof window !== 'undefined';
 import { SvelteSet } from 'svelte/reactivity';
 import type { CodeColorScheme } from './codeBlocks.ts';
+
+const browser = typeof window !== 'undefined';
 
 interface CodeBlockPrefs {
     colorScheme: CodeColorScheme;
