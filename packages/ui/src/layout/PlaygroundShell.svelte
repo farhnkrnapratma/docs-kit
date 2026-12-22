@@ -162,7 +162,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
             aria-valuemax={80}
             aria-valuenow={Math.round(split * 100)}
             aria-valuetext="{Math.round(split * 100)}% {sourceLabel}, {100 - Math.round(split * 100)}% {outputLabel}"
-            class="hidden cursor-col-resize bg-line-subtle transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none md:block"
+            class="relative hidden cursor-col-resize bg-canvas transition-colors after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-line-strong hover:after:w-0.5 hover:after:bg-accent focus-visible:after:w-0.5 focus-visible:after:bg-accent focus-visible:outline-none md:block"
             onkeydown={onKeydown}
             ondblclick={() => set(0.5)}
             onpointerdown={onPointerDown}
