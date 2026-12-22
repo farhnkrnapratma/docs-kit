@@ -9,7 +9,9 @@ const { scrollStore } = await import('../packages/ui/src/stores/scrollStore.svel
 const { platformStore } = await import('../packages/ui/src/stores/platformStore.svelte.ts');
 const { readingModeStore } = await import('../packages/ui/src/stores/readingModeStore.svelte.ts');
 const { shortcutStore } = await import('../packages/ui/src/stores/shortcutStore.svelte.ts');
-const { autoResize, portal, staggerChildren } = await import('../packages/ui/src/utils/actions.ts');
+const { autoResize, portal, staggerChildren } = await import(
+    '../packages/ui/src/utils/attachments.ts'
+);
 const { copyText, downloadUrl } = await import('../packages/ui/src/utils/fileActions.ts');
 const { focusScope } = await import('../packages/ui/src/utils/focusScope.ts');
 
@@ -164,7 +166,7 @@ describe('actions', () => {
         const area = document.createElement('textarea');
         document.body.append(area);
         Object.defineProperty(area, 'scrollHeight', { value: 120, configurable: true });
-        const action = autoResize(area, 'x');
+        const action = autoResize('x')(area);
         await wait(150);
         expect(area.style.height).toBe('120px');
         Object.defineProperty(area, 'scrollHeight', { value: 0, configurable: true });
@@ -172,9 +174,7 @@ describe('actions', () => {
         expect(area.style.height).toBe('auto');
         area.dispatchEvent(new window.Event('change'));
         FakeResizeObserver.instances[0].callback([]);
-        action.update('y');
-        await wait(20);
-        action.destroy();
+        action?.();
     });
 
     test('staggerChildren numbers children and keeps them numbered', async () => {
@@ -186,25 +186,18 @@ describe('actions', () => {
         list.append(document.createElement('li'));
         await wait(20);
         expect((list.children[2] as HTMLElement).style.getPropertyValue('--stagger-i')).toBe('2');
-        action.destroy();
+        action?.();
     });
 
     test('portal moves a node to a target and back out', () => {
         document.body.innerHTML = '<div id="a"></div><div id="b"></div><p id="n"></p>';
         const node = document.getElementById('n') as HTMLElement;
-        const action = portal(node, '#a');
+        const detach = portal('#a')(node);
         expect(node.parentElement?.id).toBe('a');
-        action.update('#b');
-        expect(node.parentElement?.id).toBe('b');
-        action.update('#b');
-        action.update();
-        expect(node.parentElement).toBe(document.body);
-        const other = portal(document.createElement('i'), document.getElementById('a')!);
-        const fallback = portal(document.createElement('i'), '#missing');
-        other.destroy();
-        fallback.destroy();
-        action.destroy();
-        action.destroy();
+        detach?.();
+        expect(node.isConnected).toBe(false);
+        const fallback = portal('#missing')(document.createElement('i'));
+        fallback?.();
     });
 });
 
@@ -213,7 +206,6 @@ describe('focusScope', () => {
         document.body.innerHTML =
             '<div id="scope"><button id="in"></button></div><button id="out"></button>';
         const node = document.getElementById('scope') as HTMLElement;
-        const action = focusScope(node, 'editor');
         const pushed: string[] = [];
         const popped: string[] = [];
         const push = shortcutStore.pushScope;
@@ -225,23 +217,19 @@ describe('focusScope', () => {
             popped.push(scope), pop.call(shortcutStore, scope)
         );
         try {
+            const detach = focusScope('editor')(node);
             node.dispatchEvent(new window.Event('pointerenter'));
             await wait();
             expect(pushed).toEqual(['editor']);
-            action.update('editor');
-            action.update('viewer');
-            await wait();
-            expect(pushed).toEqual(['editor', 'viewer']);
-            expect(popped).toEqual(['editor']);
-            const inner = document.getElementById('in') as HTMLElement;
-            inner.dispatchEvent(new window.FocusEvent('focusin', { bubbles: true }));
             node.dispatchEvent(new window.Event('pointerleave'));
             await wait();
-            inner.dispatchEvent(
-                new window.FocusEvent('focusout', { bubbles: true, relatedTarget: inner })
-            );
-            await wait();
             expect(popped).toEqual(['editor']);
+            detach?.();
+            const inner = document.getElementById('in') as HTMLElement;
+            const again = focusScope('viewer')(node);
+            inner.dispatchEvent(new window.FocusEvent('focusin', { bubbles: true }));
+            await wait();
+            expect(pushed).toEqual(['editor', 'viewer']);
             inner.dispatchEvent(
                 new window.FocusEvent('focusout', {
                     bubbles: true,
@@ -250,11 +238,7 @@ describe('focusScope', () => {
             );
             await wait();
             expect(popped).toEqual(['editor', 'viewer']);
-            node.dispatchEvent(new window.Event('pointerenter'));
-            await wait();
-            action.destroy();
-            await wait();
-            expect(popped.at(-1)).toBe('viewer');
+            again?.();
         } finally {
             shortcutStore.pushScope = push;
             shortcutStore.popScope = pop;

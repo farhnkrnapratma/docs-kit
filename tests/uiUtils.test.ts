@@ -7,7 +7,6 @@ import { detectPlatform } from '../packages/ui/src/platform.ts';
 import { popoverPosition } from '../packages/ui/src/utils/popoverPosition.ts';
 import { cn } from '../packages/ui/src/utils/cn.ts';
 import { isTextEntryTarget } from '../packages/ui/src/shortcuts.ts';
-import { themeToken } from '../packages/ui/src/themeColors.ts';
 
 describe('detectPlatform', () => {
     test('reads the client hints, platform and user agent', () => {
@@ -54,12 +53,12 @@ describe('popoverPosition', () => {
             { top: 100, left: 300, width: 100, height: 20 },
             { w: 150, h: 100 }
         );
-        const action = popoverPosition(node, { matchWidth: true });
+        const action = popoverPosition({ matchWidth: true })(node);
         await settle();
         expect(node.getAttribute('data-placement')).toBe('bottom');
         expect(node.style.width).toBe('100px');
         expect(node.style.top).toBe('26px');
-        action.destroy();
+        action?.();
     });
 
     test('flips above when there is no room below and centres without a suffix', async () => {
@@ -67,42 +66,46 @@ describe('popoverPosition', () => {
             { top: 700, left: 450, width: 100, height: 20 },
             { w: 200, h: 300 }
         );
-        const action = popoverPosition(node, { placement: 'bottom' });
+        const action = popoverPosition({ placement: 'bottom' })(node);
         await settle();
         expect(node.getAttribute('data-placement')).toBe('top');
         expect(node.style.left).toBe('-50px');
-        action.destroy();
+        action?.();
     });
 
     test('honours top placement, falls back below, and clamps to the viewport', async () => {
         const { node } = layout({ top: 20, left: 900, width: 100, height: 20 }, { w: 300, h: 500 });
-        const action = popoverPosition(node, { placement: 'top-start', strategy: 'fixed' });
+        const action = popoverPosition({ placement: 'top-start', strategy: 'fixed' })(node);
         await settle();
         expect(node.getAttribute('data-placement')).toBe('bottom');
         expect(Number.parseInt(node.style.left)).toBeLessThanOrEqual(700);
-        action.update({ placement: 'top-end', anchor: node.parentElement, offset: 2, padding: 4 });
+        action?.();
+        const next = popoverPosition({
+            placement: 'top-end',
+            anchor: node.parentElement,
+            offset: 2,
+            padding: 4
+        })(node);
         await settle();
-        action.update();
-        await settle();
-        action.destroy();
+        next?.();
     });
 
     test('keeps the popover inside the left edge and prefers top when it fits', async () => {
         const { node } = layout({ top: 600, left: 0, width: 20, height: 20 }, { w: 400, h: 100 });
-        const action = popoverPosition(node, { placement: 'top-end', autoMaxHeight: false });
+        const action = popoverPosition({ placement: 'top-end', autoMaxHeight: false })(node);
         await settle();
         expect(node.getAttribute('data-placement')).toBe('top');
         expect(node.style.left).toBe('8px');
         expect(node.style.maxHeight).toBe('');
-        action.destroy();
+        action?.();
     });
 
     test('does nothing without an anchor', async () => {
         const node = document.createElement('div');
-        const action = popoverPosition(node);
+        const action = popoverPosition()(node);
         await settle();
         expect(node.getAttribute('data-placement')).toBeNull();
-        action.destroy();
+        action?.();
     });
 });
 
@@ -121,12 +124,5 @@ describe('isTextEntryTarget', () => {
         expect(isTextEntryTarget({ tagName: 'SELECT' })).toBe(true);
         expect(isTextEntryTarget({ tagName: 'DIV', isContentEditable: true })).toBe(true);
         expect(isTextEntryTarget({})).toBe(false);
-    });
-});
-
-describe('themeToken', () => {
-    test('follows token references and fails loudly on unknown colors', () => {
-        expect(themeToken('--color-calendar-4', 'dark')).toBe(themeToken('--color-accent', 'dark'));
-        expect(() => themeToken('--color-does-not-exist')).toThrow('Missing an opaque');
     });
 });

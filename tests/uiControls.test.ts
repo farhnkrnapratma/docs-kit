@@ -5,13 +5,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import { platformStore } from '../packages/ui/src/stores/platformStore.svelte.ts';
-import { themeStore } from '../packages/ui/src/stores/themeStore.svelte.ts';
-import { toastStore } from '../packages/ui/src/stores/toastStore.svelte.ts';
 
 const load = async (path: string) => ((await import(path)) as { default: never }).default;
 const ShortcutBadge = await load('../packages/ui/src/components/ShortcutBadge.svelte');
 const IconButton = await load('../packages/ui/src/components/IconButton.svelte');
-const ThemeSelect = await load('../packages/ui/src/components/filter/ThemeSelect.svelte');
 
 const mounted: object[] = [];
 
@@ -93,40 +90,4 @@ test('icon buttons render as buttons or links, with or without a tooltip', async
     await new Promise(resolve => setTimeout(resolve, 200));
     flushSync();
     expect(document.querySelector('[role="tooltip"]')?.textContent).toBe('Hint');
-});
-
-test('the theme switch cycles the theme, reports it and animates the icon', async () => {
-    themeStore.apply('auto');
-    const host = render(ThemeSelect, { label: 'Theme', class: 'hidden md:flex' });
-    expect(host.textContent).toContain('Theme');
-    const button = () => host.querySelector('button')!;
-    expect(button().getAttribute('aria-label')).toBe('Theme: Auto');
-    button().click();
-    flushSync();
-    expect(themeStore.current).toBe('light');
-    expect(toastStore.message).toBe('Switched to light theme');
-    button().click();
-    expect(themeStore.current).toBe('light');
-    await new Promise(resolve => setTimeout(resolve, 300));
-    button().click();
-    flushSync();
-    expect(themeStore.current).toBe('dark');
-    expect(toastStore.message).toBe('Switched to dark theme');
-    await new Promise(resolve => setTimeout(resolve, 300));
-    button().click();
-    flushSync();
-    expect(toastStore.message).toBe('Switched to system theme');
-
-    const picked: string[] = [];
-    const custom = render(ThemeSelect, {
-        variant: 'ghost',
-        size: 'xs',
-        dropdownDirection: 'up',
-        onThemeChange: (next: string) => picked.push(next)
-    });
-    custom.querySelector('button')!.click();
-    expect(picked).toEqual(['light']);
-    const tiny = render(ThemeSelect, { size: '2xs' });
-    expect(tiny.querySelector('button')?.className).not.toContain('sm:size-9');
-    themeStore.apply('auto');
 });
