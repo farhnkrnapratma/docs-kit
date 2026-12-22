@@ -46,4 +46,16 @@ describe('theme tokens', () => {
         expect(() => themeToken('--color-surface-hover')).toThrow('github');
         expect(() => themeToken('--color-nope')).toThrow();
     });
+
+    test('resolves every color token to hex or names the scheme it cannot fill', () => {
+        const names = [...new Set(tokens.match(/--color-[a-z0-9-]+(?=:)/g))];
+        for (const scheme of BUILTIN_SCHEMES)
+            for (const name of names) {
+                try {
+                    expect(themeToken(name, scheme)).toMatch(/^#[0-9a-f]{6}$/);
+                } catch (error) {
+                    expect(String(error)).toContain(scheme.id);
+                }
+            }
+    });
 });

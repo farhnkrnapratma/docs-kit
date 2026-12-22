@@ -1,6 +1,6 @@
 {
     "name": "@mdrs/editor",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "A Svelte editor for MDRS with syntax highlighting, language-server diagnostics, a formatting toolbar and a live preview.",
     "license": "MIT OR Apache-2.0",
     "author": "Farhan Kurnia Pratama",
@@ -12,9 +12,7 @@
     "homepage": "https://github.com/farhnkrnapratma/docs-kit#readme",
     "bugs": "https://github.com/farhnkrnapratma/docs-kit/issues",
     "type": "module",
-    "sideEffects": [
-        "**/*.css"
-    ],
+    "sideEffects": ["**/*.css"],
     "svelte": "./src/index.ts",
     "exports": {
         ".": {
@@ -26,9 +24,7 @@
         "./*.ts": "./src/*.ts",
         "./*.css": "./src/*.css"
     },
-    "files": [
-        "src"
-    ],
+    "files": ["src"],
     "dependencies": {
         "@farhnkrnapratma/docs-ui": "workspace:^",
         "@lucide/svelte": "^1.94.0",
