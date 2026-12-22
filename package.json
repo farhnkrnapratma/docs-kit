@@ -11,7 +11,8 @@
         "coverage": "bun tooling/coverage.ts",
         "lint": "biome lint",
         "format": "biome format --write",
-        "prepare": "bash tooling/git-hooks/install.sh"
+        "prepare": "bash tooling/git-hooks/install.sh",
+        "schemes": "bun tooling/colorSchemes.ts"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.10",
@@ -25,6 +26,7 @@
         "@types/node": "^26.6.12",
         "fallow": "^3.56.0",
         "happy-dom": "^21.0.4",
+        "highlight.js": "^11.13.0",
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.9",
         "tailwindcss": "^4.3.5",
