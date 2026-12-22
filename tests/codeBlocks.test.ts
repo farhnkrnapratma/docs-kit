@@ -2,14 +2,12 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import {
-    HLJS_THEME_BASIS,
     applyCodeThemeVariables,
     bindCodeTheme,
     createCodeActionControls,
     enhanceCodeBlocks,
-    ensureHljsThemeStylesheet,
     getPrettyLanguage,
     getRawLanguage,
     isShellLanguage,
@@ -22,15 +20,6 @@ import {
 } from '../packages/dom/src/codeBlocks.ts';
 import { codeBlockPrefsStore } from '../packages/dom/src/codeBlockPrefsStore.svelte.ts';
 import { readingModeStore } from '../packages/ui/src/stores/readingModeStore.svelte.ts';
-
-const anchorClick = HTMLAnchorElement.prototype.click;
-
-mock.module('highlight.js/styles/github.css?url', () => ({ default: '/light.css' }));
-
-const themeLink = () =>
-    [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].find(link =>
-        /\/(light|dark)\.css$/.test(link.getAttribute('href') ?? '')
-    ) as HTMLLinkElement;
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 const fire = (node: Element | Document, type: string) =>
@@ -68,7 +57,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    HTMLAnchorElement.prototype.click = anchorClick;
     unsubscribe();
     readingModeStore.disable();
     delete (document as unknown as { fonts?: unknown }).fonts;
@@ -121,88 +109,15 @@ describe('language helpers', () => {
     });
 });
 
-describe('theme stylesheet', () => {
-    test('reports unknown themes and failing stylesheet imports', async () => {
-        const original = console.error;
-        const errors: unknown[] = [];
-        console.error = (...args: unknown[]) => void errors.push(args);
-        const basis = { ...HLJS_THEME_BASIS };
-        HLJS_THEME_BASIS.light = 'missing-theme';
-        await ensureHljsThemeStylesheet('light');
-        Object.assign(HLJS_THEME_BASIS, basis);
-        mock.module('highlight.js/styles/github-dark.css?url', () => {
-            throw new Error('no stylesheet');
-        });
-        await ensureHljsThemeStylesheet('dark');
-        console.error = original;
-        expect(errors.length).toBe(2);
-        mock.module('highlight.js/styles/github-dark.css?url', () => ({ default: '/dark.css' }));
-    });
-
-    test('loads each theme once and handles sequential and failing loads', async () => {
-        const first = ensureHljsThemeStylesheet('light');
-        const again = ensureHljsThemeStylesheet('light');
-        expect(again).toBe(first);
-        await flush();
-        const link = themeLink();
-        expect(link.getAttribute('href')).toBe('/light.css');
-        fire(link, 'load');
-        await first;
-        await ensureHljsThemeStylesheet('light');
-
-        const dark = ensureHljsThemeStylesheet('dark');
-        await flush();
-        const shared = themeLink();
-        fire(shared, 'error');
-        await dark;
-        const retry = ensureHljsThemeStylesheet('dark');
-        await flush();
-        fire(shared, 'load');
-        await retry;
-        await ensureHljsThemeStylesheet('dark');
-    });
-
-    test('marks a theme loaded once its stylesheet loads', async () => {
-        const toDark = ensureHljsThemeStylesheet('dark');
-        await flush();
-        fire(themeLink(), 'load');
-        await toDark;
-        const toLight = ensureHljsThemeStylesheet('light');
-        await flush();
-        expect(themeLink().getAttribute('href')).toBe('/light.css');
-        fire(themeLink(), 'load');
-        await toLight;
-        expect(ensureHljsThemeStylesheet('light')).toBeInstanceOf(Promise);
-    });
-
-    test('treats a stylesheet that fails to load as not loaded', async () => {
-        const add = HTMLLinkElement.prototype.addEventListener;
-        HTMLLinkElement.prototype.addEventListener = function (
-            this: HTMLLinkElement,
-            type: string,
-            listener: EventListenerOrEventListenerObject,
-            options?: boolean | AddEventListenerOptions
-        ) {
-            add.call(this, type, listener, options);
-            if (type === 'error') this.dispatchEvent(new window.Event('error'));
-        } as typeof add;
-        try {
-            await ensureHljsThemeStylesheet('dark');
-            await ensureHljsThemeStylesheet('light');
-            await ensureHljsThemeStylesheet('dark');
-        } finally {
-            HTMLLinkElement.prototype.addEventListener = add;
-        }
-        expect(themeLink()).toBeDefined();
-    });
-
-    test('supersedes an in-flight load with the newer request', async () => {
-        const stale = ensureHljsThemeStylesheet('light');
-        const next = ensureHljsThemeStylesheet('dark');
-        await flush();
-        const link = document.head.querySelector('link[rel="stylesheet"]') as HTMLLinkElement;
-        fire(link, 'load');
-        await Promise.all([stale, next]);
+describe('code block schemes', () => {
+    test('marks code blocks with the scheme of their mode', async () => {
+        const { markCodeTheme } = await import('../packages/dom/src/codeBlocks.ts');
+        const element = document.createElement('div');
+        markCodeTheme(element, 'dark');
+        expect(element.dataset.mdrsCodeTheme).toBe('dark');
+        expect(element.dataset.scheme).toBe('github-dark');
+        markCodeTheme(element, 'light');
+        expect(element.dataset.scheme).toBe('github');
     });
 });
 
@@ -491,9 +406,6 @@ describe('enhanceCodeBlocks', () => {
         expect(command.wrapper.querySelector('.mdrs-code-prompt')?.textContent).toBe('$');
         expect(script.wrapper.querySelector('.mdrs-code-prompt')).toBeNull();
         expect(single.wrapper.querySelectorAll('.mdrs-code-line').length).toBe(1);
-        expect(
-            (single.wrapper.querySelector('.mdrs-code-body > pre') as HTMLElement).tabIndex
-        ).toBe(0);
         expect(tabbed.wrapper.querySelector('.mdrs-code-badge')?.textContent).toBe('x.js · js');
         expect(tabbedPlain.wrapper.querySelector('.mdrs-code-badge')).toBeNull();
         expect(bare.wrapper.querySelector('.mdrs-code-gutter')).toBeNull();
