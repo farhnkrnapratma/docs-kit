@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-const browser = typeof window !== 'undefined';
 import {
     A11Y_STORAGE_KEY,
     A11Y_SYSTEM_QUERIES,
@@ -12,6 +11,8 @@ import {
     type A11yToggleKey,
     type FontScale
 } from '../a11ySettings';
+
+const browser = typeof window !== 'undefined';
 
 export type { FontScale };
 

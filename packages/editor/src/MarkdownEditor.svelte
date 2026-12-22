@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     import type { Attachment } from 'svelte/attachments';
     import 'katex/dist/katex.min.css';
     import './editor.css';
-    import { applyCodeThemeVariables, ensureHljsThemeStylesheet } from '@mdrs/dom/codeBlocks.ts';
+    import { applyCodeThemeVariables } from '@mdrs/dom/codeBlocks.ts';
     import { cn } from '@farhnkrnapratma/docs-ui/utils/cn.ts';
     import { themeStore } from '@farhnkrnapratma/docs-ui/stores/themeStore.svelte.ts';
     import EditorViewBar from './EditorViewBar.svelte';
@@ -111,13 +111,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     const codeTheme: Attachment<HTMLSpanElement> = probe => {
         const shell = probe.parentElement;
         const theme = editorTheme;
-        let cancelled = false;
-        ensureHljsThemeStylesheet(theme).then(() => {
-            if (!cancelled && shell) applyCodeThemeVariables(shell, probe);
-        });
-        return () => {
-            cancelled = true;
-        };
+        if (shell && theme) applyCodeThemeVariables(shell, probe);
     };
 
     export function insertMarkdown(prefix: string, suffix = '') {
