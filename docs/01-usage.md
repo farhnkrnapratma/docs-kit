@@ -1,0 +1,45 @@
+# Usage
+
+The packages ship Svelte 5 and TypeScript source and are meant for SvelteKit or Vite projects, which compile them.
+
+```sh
+bun add @mdrs/dom @farhnkrnapratma/docs-ui
+```
+
+```svelte
+<script lang="ts">
+    import '@farhnkrnapratma/docs-ui/styles/global.css';
+    import '@mdrs/dom/mdrs.css';
+    import { enhanceMarkdownContent } from '@mdrs/dom';
+    import MdrsHtml from '@mdrs/dom/MdrsHtml.svelte';
+
+    let { html } = $props();
+    let article: HTMLElement;
+    $effect(() => {
+        void enhanceMarkdownContent({ container: article });
+    });
+</script>
+
+<article bind:this={article}><MdrsHtml {html} /></article>
+```
+
+`MdrsHtml` inserts the HTML as given, so pass it the output of `@mdrs/core`, which sanitizes it.
+
+The editor needs a `render` function for its preview:
+
+```svelte
+<script lang="ts">
+    import { MarkdownEditor } from '@mdrs/editor';
+    import { load, prepareMarkdownPage } from '@mdrs/core/lazy';
+
+    let value = $state('# Hello');
+    const render = async (source: string) => {
+        await load();
+        return prepareMarkdownPage(source).html;
+    };
+</script>
+
+<MarkdownEditor bind:value {render} />
+```
+
+Completion opens on `:`, `$`, `{` and `.`, or with Ctrl+Space. Code folding is not available, because the editor is a textarea over a highlighted copy of the text.
