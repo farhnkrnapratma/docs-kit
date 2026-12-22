@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT OR Apache-2.0
  */
 
+@import './hljs.css';
+
 @layer base {
     :root {
         --mdrs-color-heading: var(--color-fg);
@@ -524,24 +526,6 @@
 
     .mdrs-mermaid {
         @apply relative my-6 overflow-hidden rounded-md glass-card border border-line-subtle text-fg shadow-md transition-all duration-200;
-        --pelers-bg: transparent;
-        --pelers-fg: var(--color-fg);
-        --pelers-muted: var(--color-fg-muted);
-        --pelers-line: var(--color-fg-secondary);
-        --pelers-surface: var(--color-surface-subtle);
-        --pelers-surface-alt: var(--color-surface-muted);
-        --pelers-border: var(--color-line-strong);
-        --pelers-accent: var(--color-accent);
-        --pelers-critical: var(--color-danger);
-        --pelers-series-1: var(--color-accent);
-        --pelers-series-2: var(--color-discovery);
-        --pelers-series-3: var(--color-warning);
-        --pelers-series-4: var(--color-danger);
-        --pelers-series-5: var(--color-success);
-        --pelers-series-6: var(--color-info);
-        --pelers-font: var(--font-sans);
-        --pelers-font-mono: var(--font-mono);
-        --pelers-radius: var(--radius);
     }
 
     .mdrs-mermaid-display {
@@ -984,7 +968,7 @@
     }
 
     .mdrs-code-line-number {
-        @apply flex flex-col justify-start px-2.5 text-right font-mono text-fg-muted/60;
+        @apply flex flex-col justify-start px-2.5 text-right font-mono text-fg-muted;
     }
 
     .mdrs-code-prompt {
@@ -1152,4 +1136,14 @@
 
 .mdrs-code-line:has(.hljs-deletion) {
     background-color: color-mix(in srgb, var(--color-code-deletion) 15%, transparent);
+}
+
+.mdrs-mermaid {
+    --pelers-bg: var(--base00);
+    --pelers-fg: var(--scheme-fg);
+    --pelers-muted: var(--scheme-fg-muted);
+    --pelers-line: var(--scheme-fg);
+    --pelers-surface: var(--base01);
+    --pelers-surface-alt: var(--scheme-surface-subtle);
+    --pelers-border: var(--base02);
 }

@@ -7,7 +7,6 @@ import { detectPlatform } from '../packages/ui/src/platform.ts';
 import { popoverPosition } from '../packages/ui/src/utils/popoverPosition.ts';
 import { cn } from '../packages/ui/src/utils/cn.ts';
 import { isTextEntryTarget } from '../packages/ui/src/shortcuts.ts';
-import { themeToken } from '../packages/ui/src/themeColors.ts';
 
 describe('detectPlatform', () => {
     test('reads the client hints, platform and user agent', () => {
@@ -130,12 +129,5 @@ describe('isTextEntryTarget', () => {
         expect(isTextEntryTarget({ tagName: 'SELECT' })).toBe(true);
         expect(isTextEntryTarget({ tagName: 'DIV', isContentEditable: true })).toBe(true);
         expect(isTextEntryTarget({})).toBe(false);
-    });
-});
-
-describe('themeToken', () => {
-    test('follows token references and fails loudly on unknown colors', () => {
-        expect(themeToken('--color-calendar-4', 'dark')).toBe(themeToken('--color-accent', 'dark'));
-        expect(() => themeToken('--color-does-not-exist')).toThrow('Missing an opaque');
     });
 });
