@@ -19,7 +19,9 @@ import {
     splitHighlightedHtmlLines
 } from '../packages/dom/src/codeBlocks.ts';
 import { codeBlockPrefsStore } from '../packages/dom/src/codeBlockPrefsStore.svelte.ts';
+import { THEME_DEFAULT } from '../packages/ui/src/colorSchemes.ts';
 import { readingModeStore } from '../packages/ui/src/stores/readingModeStore.svelte.ts';
+import { themeStore } from '../packages/ui/src/stores/themeStore.svelte.ts';
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 const fire = (node: Element | Document, type: string) =>
@@ -28,6 +30,7 @@ const fire = (node: Element | Document, type: string) =>
 let written: string[] = [];
 let clipboardFails = false;
 let unsubscribe = () => {};
+const anchorClick = HTMLAnchorElement.prototype.click;
 
 beforeEach(() => {
     document.documentElement.className = '';
@@ -57,6 +60,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    HTMLAnchorElement.prototype.click = anchorClick;
     unsubscribe();
     readingModeStore.disable();
     delete (document as unknown as { fonts?: unknown }).fonts;
@@ -112,12 +116,13 @@ describe('language helpers', () => {
 describe('code block schemes', () => {
     test('marks code blocks with the scheme of their mode', async () => {
         const { markCodeTheme } = await import('../packages/dom/src/codeBlocks.ts');
+        themeStore.configure(THEME_DEFAULT);
         const element = document.createElement('div');
         markCodeTheme(element, 'dark');
         expect(element.dataset.mdrsCodeTheme).toBe('dark');
-        expect(element.dataset.scheme).toBe('github-dark');
+        expect(element.dataset.scheme).toBe('one-dark');
         markCodeTheme(element, 'light');
-        expect(element.dataset.scheme).toBe('github');
+        expect(element.dataset.scheme).toBe('one-light');
     });
 });
 

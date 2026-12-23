@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 import { afterEach, describe, expect, test } from 'bun:test';
-import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import { clampSplit, groupBySection, isCurrentPath } from '../packages/ui/src/layout/navigation.ts';
+import { themeStore } from '../packages/ui/src/stores/themeStore.svelte.ts';
 
 const load = async (path: string) => ((await import(path)) as { default: never }).default;
 const SiteHeader = await load('../packages/ui/src/layout/SiteHeader.svelte');
@@ -59,28 +60,120 @@ describe('site chrome', () => {
             brand: snippet('<span>Brand</span>'),
             links: [
                 { href: '/', label: 'Home' },
-                { href: '/docs', label: 'Docs' }
+                { href: '/docs', label: 'Docs' },
+                { href: 'https://example.com', label: 'Out', external: true }
             ],
             current: '/docs/api',
             actions: snippet('<span class="extra">x</span>'),
             class: 'custom'
         });
-        expect(host.querySelector('[aria-label="Home"]')?.textContent).toBe('Brand');
+        expect(host.querySelector('a[aria-label="Home"]')?.textContent?.trim()).toBe('Brand');
         expect(host.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('Docs');
+        const out = host.querySelector('a[href="https://example.com"]');
+        expect(out?.getAttribute('target')).toBe('_blank');
+        expect(out?.getAttribute('rel')).toBe('noopener noreferrer');
+        expect(
+            host.querySelector('a[href="/"]:not([aria-label])')?.getAttribute('target')
+        ).toBeNull();
         expect(host.querySelector('.extra')).not.toBeNull();
         expect(host.querySelector('header')?.className).toContain('custom');
+        expect(host.querySelector('[aria-label="Menu"]')).not.toBeNull();
+        expect(host.querySelector('[aria-haspopup="dialog"]')).not.toBeNull();
         const bare = render(SiteHeader, { brand: snippet('<span>B</span>') });
         expect(bare.querySelectorAll('nav a').length).toBe(0);
+        expect(bare.querySelector('[aria-label="Menu"]')).toBeNull();
     });
 
-    test('the footer shows its content and optional links', () => {
+    test('the footer shows grouped links, the brand and its content', () => {
         const host = render(SiteFooter, {
-            links: [{ href: '/license', label: 'License' }],
-            children: snippet('<span>Made here</span>')
+            groups: [
+                {
+                    label: 'Project',
+                    links: [
+                        { href: '/license', label: 'License' },
+                        { href: 'https://example.com', label: 'Out', external: true }
+                    ]
+                },
+                { label: 'Empty', links: [] }
+            ],
+            brand: snippet('<span>Brand</span>'),
+            homeLabel: 'Site home',
+            children: snippet('<span>Made here</span>'),
+            class: 'custom'
         });
         expect(host.textContent).toContain('Made here');
-        expect(host.querySelector('nav a')?.getAttribute('href')).toBe('/license');
-        expect(render(SiteFooter, {}).querySelector('nav')).toBeNull();
+        expect(host.querySelectorAll('nav').length).toBe(1);
+        const nav = host.querySelector('nav')!;
+        expect(
+            host
+                .querySelector(`#${CSS.escape(nav.getAttribute('aria-labelledby')!)}`)
+                ?.textContent?.trim()
+        ).toBe('Project');
+        expect(nav.querySelector('a')?.getAttribute('href')).toBe('/license');
+        expect(nav.querySelector('a')?.getAttribute('target')).toBeNull();
+        expect(nav.querySelector('a[href="https://example.com"]')?.getAttribute('rel')).toBe(
+            'noopener noreferrer'
+        );
+        expect(host.querySelector('a[aria-label="Site home"]')?.textContent?.trim()).toBe('Brand');
+        expect(host.querySelector('footer')?.className).toContain('custom');
+        const bare = render(SiteFooter, {});
+        expect(bare.querySelector('nav')).toBeNull();
+        expect(bare.querySelector('a[aria-label]')).toBeNull();
+        expect(bare.querySelector('[aria-haspopup="dialog"]')).not.toBeNull();
+    });
+});
+
+describe('chrome controls', () => {
+    const settle = async () => {
+        for (let round = 0; round < 3; round++) {
+            await tick();
+            await new Promise(resolve => setTimeout(resolve, 0));
+            flushSync();
+        }
+    };
+
+    async function pickDark(host: HTMLElement) {
+        themeStore.apply('light');
+        host.querySelector<HTMLElement>('button[aria-label^="Theme"]')!.click();
+        await settle();
+        document
+            .querySelector<HTMLElement>('[role="radiogroup"] [role="radio"]:nth-child(2)')!
+            .click();
+        await settle();
+        expect(themeStore.current).toBe('dark');
+        themeStore.apply('auto');
+    }
+
+    test('the header, footer and playground switch the theme', async () => {
+        await pickDark(render(SiteHeader, { brand: snippet('<span>B</span>') }));
+        document.body.innerHTML = '';
+        await pickDark(render(SiteFooter, {}));
+        document.body.innerHTML = '';
+        await pickDark(
+            render(PlaygroundShell, {
+                brand: snippet('<span>B</span>'),
+                source: snippet('<p>in</p>'),
+                output: snippet('<p>out</p>')
+            })
+        );
+    });
+
+    test('the header menu lists its links for small screens', async () => {
+        const host = render(SiteHeader, {
+            brand: snippet('<span>B</span>'),
+            links: [
+                { href: '/docs', label: 'Docs' },
+                { href: 'https://example.com', label: 'Out', external: true }
+            ],
+            current: '/docs'
+        });
+        host.querySelector<HTMLElement>('button[aria-label="Menu"]')!.click();
+        await settle();
+        const nav = document.querySelector('nav[aria-label="Menu"]')!;
+        expect(nav.querySelector('[aria-current="page"]')?.textContent).toContain('Docs');
+        expect(nav.querySelector('a[href="https://example.com"]')?.getAttribute('target')).toBe(
+            '_blank'
+        );
     });
 });
 
@@ -137,7 +230,7 @@ describe('docs layout and table of contents', () => {
 describe('playground shell', () => {
     function shell(props: Record<string, unknown> = {}) {
         const host = render(PlaygroundShell, {
-            header: snippet('<h1>Play</h1>'),
+            brand: snippet('<span>Brand</span>'),
             source: snippet('<textarea></textarea>'),
             output: snippet('<div>out</div>'),
             ...props
@@ -248,6 +341,46 @@ describe('playground shell', () => {
         expect(ui.host.querySelector('main#main [role="tablist"]')).not.toBeNull();
         expect(ui.host.querySelector('header')).not.toBeNull();
         expect(ui.host.querySelector('[role="status"]')).toBeNull();
+    });
+
+    test('renders the brand, options, actions and pane actions', () => {
+        const ui = shell({
+            title: 'Pelers playground',
+            homeLabel: 'Pelers home',
+            options: snippet('<label class="opt">Size</label>'),
+            actions: snippet('<button class="act">Share</button>'),
+            sourceActions: snippet('<button class="src">Format</button>'),
+            outputActions: snippet('<button class="out">Copy</button>'),
+            status: snippet('<span>ready</span>'),
+            sourceLabel: 'Mermaid',
+            outputLabel: 'SVG'
+        });
+        expect(ui.host.querySelector('a[aria-label="Pelers home"]')?.textContent?.trim()).toBe(
+            'Brand'
+        );
+        expect(ui.host.querySelector('h1')?.textContent).toBe('Pelers playground');
+        expect(ui.host.querySelector('.act')).not.toBeNull();
+        const panes = ui.host.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+        expect(panes[0].querySelector('h2')?.textContent).toBe('Mermaid');
+        expect(panes[0].querySelector('.src')).not.toBeNull();
+        expect(panes[1].querySelector('.out')).not.toBeNull();
+        const status = ui.host.querySelector('[role="status"]')!;
+        expect(status.textContent).toBe('ready');
+        expect(status.className).toContain('md:col-start-3 md:row-start-2');
+        expect(panes[1].contains(status)).toBe(false);
+        const trigger = ui.host.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
+        expect(trigger.textContent).toContain('Options');
+        trigger.click();
+        flushSync();
+        expect(document.querySelector('.opt')?.textContent).toBe('Size');
+        const plain = shell();
+        expect(plain.host.querySelector('h1')?.textContent).toBe('Playground');
+        expect(plain.host.textContent).not.toContain('Options');
+        const header = plain.host.querySelector<HTMLElement>('[role="tabpanel"] > div')!;
+        expect(header.className).toContain('hidden md:flex');
+        expect(
+            ui.host.querySelector<HTMLElement>('[role="tabpanel"] > div')!.className
+        ).not.toContain('hidden');
     });
 
     test('falls back to an even split when storage is unavailable', () => {

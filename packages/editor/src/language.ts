@@ -97,3 +97,25 @@ export function outline(value: string): OutlineEntry[] {
     walk(documentSymbols(analyze(value)), 0);
     return entries;
 }
+
+export type DocSegment =
+    | { kind: 'text'; text: string }
+    | { kind: 'code'; text: string }
+    | { kind: 'link'; text: string; href: string };
+
+export function docSegments(markdown: string): DocSegment[] {
+    const segments: DocSegment[] = [];
+    let last = 0;
+    for (const match of markdown.matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|`([^`]+)`/g)) {
+        if (match.index > last)
+            segments.push({ kind: 'text', text: markdown.slice(last, match.index) });
+        segments.push(
+            match[3] === undefined
+                ? { kind: 'link', text: match[1], href: match[2] }
+                : { kind: 'code', text: match[3] }
+        );
+        last = match.index + match[0].length;
+    }
+    if (last < markdown.length) segments.push({ kind: 'text', text: markdown.slice(last) });
+    return segments;
+}

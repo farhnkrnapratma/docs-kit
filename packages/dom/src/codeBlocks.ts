@@ -13,8 +13,10 @@ import { shortcut, type ShortcutParams } from '@farhnkrnapratma/docs-ui/utils/sh
 import { focusScope } from '@farhnkrnapratma/docs-ui/utils/focusScope.ts';
 import { argKey } from '@farhnkrnapratma/docs-ui/shortcuts.ts';
 import { mdrsLanguage } from '@mdrs/language-server/highlight';
+import { mermaidLanguage } from './mermaidHighlight';
 
 hljs.registerLanguage('mdrs', mdrsLanguage);
+hljs.registerLanguage('mermaid', mermaidLanguage);
 
 let codeScopeSeq = 0;
 
@@ -103,6 +105,15 @@ export function getPrettyLanguage(className: string): string {
     const lang = getRawLanguage(className);
     if (!lang) return 'Code';
     return hljs.getLanguage(lang)?.name ?? lang.charAt(0).toUpperCase() + lang.slice(1);
+}
+
+export function highlightCodeElement(code: HTMLElement, lang: string) {
+    if (code.classList.contains('hljs') || !hljs.getLanguage(lang)) return;
+    code.innerHTML = hljs.highlight(code.textContent ?? '', {
+        language: lang,
+        ignoreIllegals: true
+    }).value;
+    code.classList.add('hljs');
 }
 
 export function splitHighlightedHtmlLines(html: string): string[] {
@@ -657,6 +668,7 @@ export function enhanceCodeBlocks(
         let gutter: HTMLDivElement | null = null;
 
         if (codeElement) {
+            highlightCodeElement(codeElement, rawLang);
             const lines = splitHighlightedHtmlLines(codeElement.innerHTML.replace(/\n$/, ''));
             lineCount = lines.length;
             codeElement.innerHTML = lines

@@ -58,9 +58,9 @@ afterEach(() => {
 
 describe('themeStore schemes', () => {
     test('defaults to the site schemes and paints the root', () => {
-        expect(root.dataset.scheme).toBe('github');
+        expect(root.dataset.scheme).toBe('one-light');
         themeStore.apply('dark');
-        expect(root.dataset.scheme).toBe('github-dark');
+        expect(root.dataset.scheme).toBe('one-dark');
         themeStore.configure(custom);
         expect(root.dataset.scheme).toBe('custom-ink');
         expect(themeStore.catalog.at(-1)?.name).toBe('Ink');
@@ -90,7 +90,7 @@ describe('themeStore schemes', () => {
         localStorage.setItem('idstead_scheme_dark', 'custom-gone');
         localStorage.setItem('theme', 'dark');
         const stop = themeStore.init();
-        expect(themeStore.scheme.id).toBe('github-dark');
+        expect(themeStore.scheme.id).toBe('one-dark');
         expect(themeStore.isPicked('dark')).toBe(false);
         localStorage.setItem('idstead_scheme_dark', 'dracula');
         window.dispatchEvent(

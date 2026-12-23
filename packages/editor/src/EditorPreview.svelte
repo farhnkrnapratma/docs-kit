@@ -7,7 +7,6 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 <script lang="ts">
     import { tick } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
-    import hljs from 'highlight.js';
     import FieldMessage from '@farhnkrnapratma/docs-ui/components/FieldMessage.svelte';
     import { enhanceMarkdownContent } from '@mdrs/dom/enhance.ts';
     import { enhanceHeadingAnchors } from '@mdrs/dom/headingAnchors.ts';
@@ -28,9 +27,6 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         let cancelled = false;
         tick().then(() => {
             if (cancelled) return;
-            container.querySelectorAll('pre code').forEach(block => {
-                hljs.highlightElement(block as HTMLElement);
-            });
             enhanceMarkdownContent({ container, isDark: dark });
             enhanceHeadingAnchors(container);
         });

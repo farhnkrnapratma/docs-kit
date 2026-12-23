@@ -5,14 +5,16 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 -->
 
 <script lang="ts">
-    import { cn } from '@farhnkrnapratma/docs-ui/utils/cn.ts';
-    import { applyCodeThemeVariables, splitHighlightedHtmlLines } from '@mdrs/dom/codeBlocks.ts';
-    import { tick } from 'svelte';
+    import { onMount } from 'svelte';
     import type { Attachment } from 'svelte/attachments';
+    import { applyCodeThemeVariables } from '@mdrs/dom/codeBlocks.ts';
+    import { cn } from '@farhnkrnapratma/docs-ui/utils/cn.ts';
     import { themeStore } from '@farhnkrnapratma/docs-ui/stores/themeStore.svelte.ts';
-    import EditorGutter from './EditorGutter.svelte';
-    import { highlightCode } from './highlight';
-    import { insertIndent } from './textEdits';
+    import EditorCodeArea from './EditorCodeArea.svelte';
+    import EditorStatusBar from './EditorStatusBar.svelte';
+    import { outline as documentOutline, type OutlineEntry } from './language';
+    import { EditorPreferences } from './preferences.svelte';
+    import { editorProblems, problemLines, type EditorProblem } from './problems';
 
     interface Props {
         value?: string;
@@ -21,7 +23,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         readonly?: boolean;
         wrap?: boolean;
         lineNumbers?: boolean;
-        indent?: string;
+        status?: boolean;
         placeholder?: string;
         class?: string;
     }
@@ -31,77 +33,78 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         language,
         label,
         readonly = false,
-        wrap = false,
-        lineNumbers = true,
-        indent = '  ',
+        wrap,
+        lineNumbers,
+        status = true,
         placeholder = '',
         class: className = ''
     }: Props = $props();
 
-    let textarea = $state<HTMLTextAreaElement | null>(null);
-    let pre = $state<HTMLPreElement | null>(null);
+    const preferences = new EditorPreferences();
+    onMount(() => {
+        preferences.load();
+        if (wrap !== undefined) preferences.lineWrapMode = wrap ? 'soft' : 'none';
+        if (lineNumbers !== undefined) preferences.showLineNumbers = lineNumbers;
+    });
 
-    const lines = $derived(splitHighlightedHtmlLines(highlightCode(value, language)));
-    const gutter = $derived(lineNumbers && !wrap);
-    const flow = $derived(wrap ? 'whitespace-pre-wrap wrap-break-word' : 'whitespace-pre');
+    let cursor = $state({ line: 1, column: 1 });
+    let codeArea = $state<ReturnType<typeof EditorCodeArea> | null>(null);
+    let problems = $state<EditorProblem[]>([]);
+    let outline = $state<OutlineEntry[]>([]);
 
-    const codeTheme: Attachment<HTMLElement> = node => {
-        const shell = node.closest<HTMLElement>('.code-editor');
-        const theme = themeStore.isDark ? 'dark' : 'light';
-        if (shell && theme) applyCodeThemeVariables(shell, node);
+    const theme = $derived<'light' | 'dark'>(themeStore.isDark ? 'dark' : 'light');
+    const lineEnding = $derived<'LF' | 'CRLF'>(value.includes('\r\n') ? 'CRLF' : 'LF');
+    const linesWithProblems = $derived(problemLines(problems));
+
+    $effect(() => {
+        if (language !== 'mdrs') return;
+        const content = value;
+        const timer = setTimeout(() => {
+            problems = editorProblems(content);
+            outline = documentOutline(content);
+        }, 300);
+        return () => clearTimeout(timer);
+    });
+
+    const codeTheme: Attachment<HTMLSpanElement> = probe => {
+        const shell = probe.parentElement;
+        const current = theme;
+        if (shell && current) applyCodeThemeVariables(shell, probe);
     };
-
-    function syncScroll() {
-        if (!textarea || !pre) return;
-        pre.scrollTop = textarea.scrollTop;
-        pre.scrollLeft = textarea.scrollLeft;
-    }
-
-    function onKeydown(event: KeyboardEvent) {
-        if (readonly || event.key !== 'Tab' || event.shiftKey) return;
-        event.preventDefault();
-        const target = event.currentTarget as HTMLTextAreaElement;
-        const edit = insertIndent(value, target.selectionStart, target.selectionEnd, indent);
-        value = edit.value;
-        tick().then(() => target.setSelectionRange(edit.selectionStart, edit.selectionEnd));
-    }
 </script>
 
 <div
-    class={cn('code-editor relative flex min-h-0 flex-1 overflow-hidden font-mono text-xs', className)}
-    style:--editor-gutter-width="calc({Math.max(2, String(lines.length).length)}ch + 1.25rem)">
-    {#if gutter}
-        <EditorGutter
-            lineCount={lines.length}
-            lineNumberClass={() => 'editor-gutter-muted'} />
-    {/if}
-    <div class="relative grid min-h-0 min-w-0 flex-1 [grid-template-areas:'editor']">
-        <pre
-            bind:this={pre}
-            aria-hidden="true"
-            class={cn(
-                'pointer-events-none m-0 overflow-hidden bg-transparent pt-0 pr-5 pb-5 pl-2 leading-6 [grid-area:editor]',
-                flow
-            )}><code
-                {@attach codeTheme}
-                class="hljs language-{language} block bg-transparent! p-0!"
-                >{#each lines as line, index (index)}<div>{@html line || '&nbsp;'}</div>{/each}</code
-            ></pre>
-        <textarea
-            bind:this={textarea}
+    data-code-theme={theme}
+    class={cn('code-editor editor-shell relative flex min-h-0 flex-1 flex-col', className)}>
+    <span
+        {@attach codeTheme}
+        class="editor-theme-probe hljs"
+        aria-hidden="true"></span>
+    <div class="editor-surface min-h-0 flex-1 overflow-auto font-mono">
+        <EditorCodeArea
+            bind:this={codeArea}
             bind:value
-            aria-label={label}
+            bind:cursor
+            {language}
+            {label}
             {readonly}
+            {preferences}
+            {theme}
             {placeholder}
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-            onscroll={syncScroll}
-            oninput={syncScroll}
-            onkeydown={onKeydown}
-            class={cn(
-                'm-0 h-full min-h-0 w-full resize-none overflow-auto border-0 bg-transparent pt-0 pr-5 pb-5 pl-2 leading-6 text-transparent caret-fg outline-none [grid-area:editor] placeholder:text-fg-muted/60 focus-visible:ring-2 focus-visible:ring-focus-ring',
-                flow
-            )}></textarea>
+            minHeight="100%"
+            problemLines={linesWithProblems} />
     </div>
+    {#if status}
+        <EditorStatusBar
+            {preferences}
+            line={cursor.line}
+            column={cursor.column}
+            {lineEnding}
+            {problems}
+            {outline}
+            showAutosave={false}
+            insights={language === 'mdrs'}
+            stickyClass="bottom-0"
+            onGoTo={position => codeArea?.goTo(position)} />
+    {/if}
 </div>
