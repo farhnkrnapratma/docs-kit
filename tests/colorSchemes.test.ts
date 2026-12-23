@@ -87,7 +87,7 @@ describe('generated scheme files', () => {
         }
     });
 
-    test('schemes reproduce the original highlight.js token colors', async () => {
+    test('schemes keep highlight.js token colors unless they are hard to read', async () => {
         const schemes = await Bun.file(path.join(ROOT, OUTPUTS.schemes)).text();
         for (const spec of SPECS) {
             if (!('hljs' in spec.source)) continue;
@@ -97,17 +97,26 @@ describe('generated scheme files', () => {
             const keyword = parseCss(original).findLast(rule =>
                 rule.selectors.includes('.hljs-keyword')
             );
-            const block = schemes.slice(schemes.indexOf(`[data-scheme='${spec.id}']`));
-            const declared = block.match(/--hl-keyword: (#[0-9a-f]{6})/)?.[1] ?? '';
-            expect([declared, findScheme(spec.id)!.palette.base0E]).toContain(
-                normalizeHex(keyword?.declarations.color)!
-            );
+            const start = schemes.indexOf(`[data-scheme='${spec.id}']`);
+            const block = schemes.slice(start, schemes.indexOf('}', start));
+            const palette = findScheme(spec.id)!.palette;
+            const declared = block.match(/--hl-keyword: (#[0-9a-f]{6})/)?.[1] ?? palette.base0E;
+            const source = normalizeHex(keyword?.declarations.color)!;
+            const activeLine = mixHex(palette.base00, palette.base05, 0.92);
+            if (declared !== source)
+                expect(
+                    Math.min(
+                        contrastRatio(source, palette.base00),
+                        contrastRatio(source, activeLine)
+                    )
+                ).toBeLessThan(TEXT_CONTRAST);
+            expect(contrastRatio(declared, activeLine)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
         }
     });
 
-    test('ships the default GitHub schemes', () => {
-        expect(findScheme(DEFAULT_SCHEMES.light)?.name).toBe('GitHub');
-        expect(findScheme(DEFAULT_SCHEMES.dark)?.name).toBe('GitHub Dark');
+    test('ships the default One schemes', () => {
+        expect(findScheme(DEFAULT_SCHEMES.light)?.name).toBe('Atom One Light');
+        expect(findScheme(DEFAULT_SCHEMES.dark)?.name).toBe('Atom One Dark');
         expect(new Set(BUILTIN_SCHEMES.map(scheme => scheme.id)).size).toBe(BUILTIN_SCHEMES.length);
     });
 });

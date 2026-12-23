@@ -40,10 +40,10 @@ describe('theme tokens', () => {
                 expect(themeToken(name, scheme)).toMatch(/^#[0-9a-f]{6}$/);
             expect(themeToken('--color-brand-rss', scheme)).toMatch(/^#[0-9a-f]{6}$/);
         }
-        expect(themeToken('--color-canvas')).toBe('#ffffff');
+        expect(themeToken('--color-canvas')).toBe('#fafafa');
         expect(themeToken('--color-canvas', findScheme('nord'))).toBe('#2e3440');
-        expect(themeColors(defaultScheme('dark')).theme_color).toBe('#0d1117');
-        expect(() => themeToken('--color-surface-hover')).toThrow('github');
+        expect(themeColors(defaultScheme('dark')).theme_color).toBe('#282c34');
+        expect(() => themeToken('--color-surface-hover')).toThrow('one-light');
         expect(() => themeToken('--color-nope')).toThrow();
     });
 
