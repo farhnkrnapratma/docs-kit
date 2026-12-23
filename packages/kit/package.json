@@ -1,0 +1,26 @@
+{
+    "name": "@farhnkrnapratma/docs-kit",
+    "version": "0.4.0",
+    "description": "Build documentation sites from MDRS and Markdown docs kept in product repositories",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/farhnkrnapratma/docs-kit.git",
+        "directory": "packages/kit"
+    },
+    "files": ["src"],
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./src/index.ts",
+            "default": "./src/index.ts"
+        }
+    },
+    "dependencies": {
+        "@mdrs/core": "^0.1.0-alpha.8"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "private": true
+}
