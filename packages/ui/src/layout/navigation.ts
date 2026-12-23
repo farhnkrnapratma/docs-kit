@@ -6,6 +6,12 @@ export interface NavLink {
     href: string;
     label: string;
     section?: string;
+    external?: boolean;
+}
+
+export interface NavGroup {
+    label: string;
+    links: NavLink[];
 }
 
 export function isCurrentPath(href: string, current: string): boolean {
