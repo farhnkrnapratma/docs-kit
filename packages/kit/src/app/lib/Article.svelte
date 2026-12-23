@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         void html;
         if (!article) return;
         void enhanceMarkdownContent({ container: article });
-        enhanceHeadingAnchors(article);
+        return enhanceHeadingAnchors(article);
     });
 </script>
 

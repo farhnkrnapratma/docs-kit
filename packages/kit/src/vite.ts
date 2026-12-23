@@ -10,6 +10,8 @@ import tailwindcss from '@tailwindcss/vite';
 import type { InlineConfig, Plugin } from 'vite';
 import type { SiteData } from './site.ts';
 
+const SVELTE_PACKAGES = ['@farhnkrnapratma/docs-ui', '@mdrs/dom', '@lucide/svelte', 'layerchart'];
+
 export const SITE_MODULE = 'virtual:docs-kit/site';
 
 const app = join(import.meta.dirname, 'app');
@@ -32,7 +34,8 @@ export function viteConfig(
         root,
         configFile: false,
         resolve: { alias: { 'docs-kit:styles': paths.styles } },
-        optimizeDeps: { exclude: ['@farhnkrnapratma/docs-ui', '@mdrs/dom'] },
+        optimizeDeps: { exclude: SVELTE_PACKAGES },
+        ssr: { noExternal: SVELTE_PACKAGES },
         plugins: [
             tailwindcss(),
             sitePlugin(data),
