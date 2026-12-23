@@ -21,6 +21,8 @@ interface RewrittenLinks {
     errors: string[];
 }
 
+const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
+
 const ABSOLUTE = /^([a-z][a-z\d+.-]*:|\/)/i;
 
 function anchor(hash: string, ids: Set<string> | undefined) {
@@ -59,7 +61,7 @@ export function rewriteLinks(html: string, context: LinkContext): RewrittenLinks
             context.routes.get(`${target}/index.md`);
         if (route) {
             const hash = suffix.startsWith('#') ? suffix : '';
-            return `${attribute}="${route}${anchor(hash, context.anchors.get(route))}"`;
+            return `${attribute}="${encodePath(route)}${anchor(hash, context.anchors.get(route))}"`;
         }
         const directory = !context.files.has(target) && isDirectory(context.files, target);
         if (!context.files.has(target) && !directory) {
@@ -69,10 +71,10 @@ export function rewriteLinks(html: string, context: LinkContext): RewrittenLinks
         const inside = target.startsWith(`${context.dir}/`);
         if (inside && !directory && !/\.(md|mdrs)$/.test(target)) {
             assets.push(target);
-            return `${attribute}="${context.assetBase}/${posix.relative(context.dir, target)}${suffix}"`;
+            return `${attribute}="${context.assetBase}/${encodePath(posix.relative(context.dir, target))}${suffix}"`;
         }
         const kind = directory ? 'tree' : 'blob';
-        return `${attribute}="${context.repoUrl}/${kind}/${context.rev}/${target}${suffix}"`;
+        return `${attribute}="${context.repoUrl}/${kind}/${context.rev}/${encodePath(target)}${suffix}"`;
     });
     return { html: rewritten, assets, errors };
 }

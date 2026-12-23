@@ -3,7 +3,15 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 import { afterAll, describe, expect, test } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { prepareMarkdownPage } from '@mdrs/core';
@@ -164,13 +172,23 @@ describe('link rewriting', () => {
                 '<a href="/docs/syntax">',
                 '<a href="#mdrs-install">',
                 '<a href="#fn-1">',
-                '<img src="/assets/o/r/img/a b.png">',
+                '<img src="/assets/o/r/img/a%20b.png">',
                 '<a href="https://github.com/o/r/blob/abc/LICENSE">',
                 '<a href="https://github.com/o/r/tree/abc/src?plain=1">',
                 '<a href="https://example.com">',
                 '<a href="/absolute">',
                 '<a href="">'
             ].join('')
+        );
+    });
+
+    test('decoded paths are encoded again so they cannot leave the attribute', () => {
+        const result = rewriteLinks('<a href="../%22onmouseover=%22x">', {
+            ...context,
+            files: new Set([...context.files, '"onmouseover="x'])
+        });
+        expect(result.html).toBe(
+            '<a href="https://github.com/o/r/blob/abc/%22onmouseover%3D%22x">'
         );
     });
 
@@ -325,6 +343,28 @@ describe('sources', () => {
             /^docs-kit found 4 problem\(s\):\ndocs\/a\.md and docs\/01-a\.md both map to \/docs\/a\ndocs\/02-b\.md does not render: boom\ndocs\/a\.md has no title: add a # heading or a title in front matter\ndocs\/01-a\.md: 02-gone\.md does not exist$/
         );
         expect(existsSync(brokenLock)).toBe(false);
+    });
+
+    test('symlinks that point outside the checkout are refused', () => {
+        const linked = makeRemote('linked', {
+            'docs/01-a.md': '# A\n\n![secret](img/secret.png)\n',
+            'outside.txt': 'outside\n'
+        });
+        mkdirSync(join(linked.root, 'docs/img'), { recursive: true });
+        symlinkSync('/etc/hostname', join(linked.root, 'docs/02-host.md'));
+        symlinkSync('/etc/hostname', join(linked.root, 'docs/img/secret.png'));
+        symlinkSync('../outside.txt', join(linked.root, 'docs/03-inside.md'));
+        commit(linked.root, 'links');
+        const linkedLock = join(site, 'linked.lock.json');
+        const load = () =>
+            loadDocs([{ name: 'linked', repo: 'owner/linked', url: linked.url }], {
+                lockFile: linkedLock,
+                cacheDir,
+                update: true
+            });
+        expect(load).toThrow('docs/02-host.md resolves outside the repository');
+        expect(load).toThrow('docs/img/secret.png resolves outside the repository');
+        expect(load).not.toThrow('docs/03-inside.md resolves outside the repository');
     });
 
     test('two sources cannot share a route', () => {

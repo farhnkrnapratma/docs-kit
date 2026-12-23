@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-import { readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { readFileSync, realpathSync } from 'node:fs';
+import { join, posix, sep } from 'node:path';
 import { prepareMarkdownPage } from '@mdrs/core';
 import { checkoutSource, localSource, type Checkout } from './checkout.ts';
 import { type DocsSource, type ResolvedSource, resolveSource } from './config.ts';
@@ -55,6 +55,15 @@ export interface LoadOptions {
 
 const defaultRender: Render = source => prepareMarkdownPage(source);
 
+function insideCheckout(root: string, file: string): string {
+    const base = realpathSync(root);
+    const real = realpathSync(join(base, file));
+    if (!real.startsWith(`${base}${sep}`) || real.startsWith(`${join(base, '.git')}${sep}`)) {
+        throw new Error(`${file} resolves outside the repository`);
+    }
+    return real;
+}
+
 export function loadSource(
     source: ResolvedSource,
     checkout: Checkout,
@@ -75,9 +84,13 @@ export function loadSource(
     }
     const repoUrl = `https://github.com/${source.repo}`;
     const rendered = docs.map(file => {
-        const { title, description, body } = readTitle(
-            readFileSync(join(checkout.root, file), 'utf8')
-        );
+        let text = '';
+        try {
+            text = readFileSync(insideCheckout(checkout.root, file), 'utf8');
+        } catch (error) {
+            errors.push((error as Error).message);
+        }
+        const { title, description, body } = readTitle(text);
         if (!title) errors.push(`${file} has no title: add a # heading or a title in front matter`);
         try {
             return { file, title, description, ...render(body) };
@@ -135,7 +148,14 @@ export function loadSource(
     });
     return {
         pages,
-        assets: [...assets].map(([from, to]) => ({ from: join(checkout.root, from), to })),
+        assets: [...assets].flatMap(([from, to]) => {
+            try {
+                return [{ from: insideCheckout(checkout.root, from), to }];
+            } catch (error) {
+                errors.push((error as Error).message);
+                return [];
+            }
+        }),
         errors
     };
 }
