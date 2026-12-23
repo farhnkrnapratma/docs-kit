@@ -59,3 +59,19 @@ describe('asset alt text', async () => {
         expect(pluralize(2, 'entry', 'entries')).toBe('2 entries');
     });
 });
+
+describe('before the language module has loaded', async () => {
+    const { languageState } = await import('../packages/editor/src/languageState.svelte.ts');
+    const { editorProblems } = await import('../packages/editor/src/problems.ts');
+    test('offers nothing instead of throwing', () => {
+        languageState.ready = false;
+        try {
+            expect(suggestionsAt(doc, { line: 7, column: 11 })).toEqual([]);
+            expect(hoverAt(doc, { line: 7, column: 9 })).toBe('');
+            expect(outline(doc)).toEqual([]);
+            expect(editorProblems(':::')).toEqual([]);
+        } finally {
+            languageState.ready = true;
+        }
+    });
+});
