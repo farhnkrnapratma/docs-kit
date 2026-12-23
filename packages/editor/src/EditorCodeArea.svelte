@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     import { tick } from 'svelte';
     import { cn } from '@farhnkrnapratma/docs-ui/utils/cn.ts';
     import { splitHighlightedHtmlLines } from '@mdrs/dom/codeBlocks.ts';
-    import { highlightMarkdown } from './highlight';
+    import { highlightCode } from './highlight';
     import { hoverAt, suggestionsAt, type Suggestion } from './language';
     import EditorAssist from './EditorAssist.svelte';
     import EditorGutter from './EditorGutter.svelte';
@@ -31,6 +31,9 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
     interface Props {
         value?: string;
+        language?: string;
+        label?: string;
+        readonly?: boolean;
         preferences: EditorPreferences;
         theme: 'light' | 'dark';
         placeholder: string;
@@ -42,6 +45,9 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
     let {
         value = $bindable(''),
+        language = 'mdrs',
+        label = 'Markdown content',
+        readonly = false,
         preferences,
         theme,
         placeholder,
@@ -71,12 +77,13 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
     const TRIGGERS = new Set([':', '$', '{', '.']);
     const assistId = $props.id();
+    const assisted = $derived(language === 'mdrs' && !readonly);
     const caretStyle = $derived(
         `top: calc(${cursor.line} * 1.5rem - ${scroll.top}px); left: calc(${cursor.column - 1}ch + 0.5rem - ${scroll.left}px);`
     );
 
     function suggest() {
-        if (!textarea) return;
+        if (!textarea || !assisted) return;
         suggestions = suggestionsAt(value || '', cursorPosition(value || '', textarea.selectionStart));
         selected = 0;
         info = '';
@@ -103,7 +110,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
     function explain() {
         clearTimeout(infoTimer);
-        if (suggestions.length) return;
+        if (suggestions.length || !assisted) return;
         const text = value || '';
         const position = cursor;
         infoTimer = setTimeout(() => {
@@ -148,7 +155,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
             `calc(${Math.max(2, String(lineCount).length)}ch + 1.25rem)`
         :   '0px'
     );
-    const highlightedLines = $derived(splitHighlightedHtmlLines(highlightMarkdown(value || '')));
+    const highlightedLines = $derived(splitHighlightedHtmlLines(highlightCode(value || '', language)));
 
     function syncScroll() {
         if (!textarea || !pre) return;
@@ -236,9 +243,9 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-        if (handleAssistKey(event)) return;
+        if (readonly || handleAssistKey(event)) return;
         const target = event.currentTarget as HTMLTextAreaElement;
-        if (event.key === 'Tab') {
+        if (event.key === 'Tab' && !event.shiftKey) {
             event.preventDefault();
             applyEdit(
                 insertIndent(
@@ -251,7 +258,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
             return;
         }
         if (
-            event.key === 'Enter'
+            assisted
+            && event.key === 'Enter'
             && !event.shiftKey
             && !event.altKey
             && !event.ctrlKey
@@ -280,10 +288,13 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 {#snippet input(className: string, paddingLeft?: string)}
     <textarea
         bind:this={textarea}
-        id="markdown-content"
-        name="markdownContent"
-        aria-label="Markdown content"
-        aria-autocomplete="list"
+        id="{assistId}-input"
+        aria-label={label}
+        aria-autocomplete={assisted ? 'list' : undefined}
+        {readonly}
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
         aria-controls={suggestions.length ? `${assistId}-list` : undefined}
         aria-activedescendant={suggestions.length ? `${assistId}-${selected}` : undefined}
         {placeholder}
@@ -323,6 +334,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
             <EditorLines
                 bind:pre
                 lines={highlightedLines}
+                {language}
                 activeLine={cursor.line}
                 wrap={false}
                 {lineNumberClass}
@@ -350,6 +362,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
             <EditorLines
                 bind:pre
                 lines={highlightedLines}
+                {language}
                 activeLine={cursor.line}
                 wrap
                 showLineNumbers={preferences.showLineNumbers}

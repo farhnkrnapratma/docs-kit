@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 <script lang="ts">
     import { cn } from '@farhnkrnapratma/docs-ui/utils/cn.ts';
-    import type { Suggestion } from './language';
+    import { docSegments, type Suggestion } from './language';
 
     interface Props {
         id: string;
@@ -19,8 +19,18 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
     let { id, suggestions, selected, info, style, onaccept }: Props = $props();
 </script>
+
+{#snippet doc(markdown: string)}{#each docSegments(markdown) as segment, index (index)}{#if segment.kind === 'link'}<a
+                href={segment.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-fg-accent underline underline-offset-2">{segment.text}</a
+            >{:else if segment.kind === 'code'}<code class="font-mono">{segment.text}</code>{:else}{segment.text}{/if}{/each}{/snippet}
+
 {#if suggestions.length}
     <div
+        role="presentation"
+        onmousedown={event => event.preventDefault()}
         class="editor-assist absolute z-30 flex max-h-64 w-72 max-w-[calc(100%-1rem)] flex-col overflow-hidden rounded-md popover-surface font-sans text-xs"
         {style}>
         <div
@@ -48,16 +58,22 @@ SPDX-License-Identifier: MIT OR Apache-2.0
             {/each}
         </div>
         {#if suggestions[selected]?.documentation}
-            <p class="border-t border-line-subtle px-3 py-2 whitespace-pre-wrap text-fg-secondary">
-                {suggestions[selected].documentation}
+            <p
+                class="border-t border-line-subtle px-3 py-2 whitespace-pre-wrap wrap-anywhere text-fg-secondary">
+                {@render doc(suggestions[selected].documentation)}
             </p>
         {/if}
     </div>
 {:else if info}
     <div
         role="tooltip"
-        class="editor-info absolute z-30 max-w-[calc(100%-1rem)] rounded-md popover-surface px-3 py-2 font-sans text-xs whitespace-pre-wrap text-fg-secondary"
+        class="editor-info absolute z-30 max-w-[min(28rem,calc(100%-1rem))] rounded-md popover-surface font-sans text-xs whitespace-pre-wrap wrap-anywhere text-fg-secondary"
         {style}>
-        {info}
+        <div
+            role="presentation"
+            onmousedown={event => event.preventDefault()}
+            class="px-3 py-2">
+            {@render doc(info)}
+        </div>
     </div>
 {/if}
