@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-import { analyze, complete, documentSymbols, hover } from '@mdrs/language-server';
+import { analyze, complete, documentSymbols, hover } from '@mdrs/core/language';
+import { languageState } from './languageState.svelte';
 import { offsetAt, type CursorPosition } from './textEdits';
 
 type TextEdit = Extract<
@@ -53,6 +54,7 @@ export function expandSnippet(snippet: string): { text: string; cursor: number }
 }
 
 export function suggestionsAt(value: string, position: CursorPosition): Suggestion[] {
+    if (!languageState.ready) return [];
     const offset = offsetAt(value, position);
     return complete(analyze(value), lspPosition(position)).map(item => {
         const edit = item.textEdit as TextEdit;
@@ -77,12 +79,14 @@ export function suggestionsAt(value: string, position: CursorPosition): Suggesti
 }
 
 export function hoverAt(value: string, position: CursorPosition): string {
+    if (!languageState.ready) return '';
     const result = hover(analyze(value), lspPosition(position));
     return result ? markupText(result.contents) : '';
 }
 
 export function outline(value: string): OutlineEntry[] {
     const entries: OutlineEntry[] = [];
+    if (!languageState.ready) return entries;
     const walk = (symbols: ReturnType<typeof documentSymbols>, depth: number) => {
         for (const symbol of symbols) {
             entries.push({
