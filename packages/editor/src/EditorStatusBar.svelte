@@ -30,8 +30,9 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         problems: EditorProblem[];
         outline: OutlineEntry[];
         showAutosave: boolean;
+        insights?: boolean;
         stickyClass: string;
-        onFocusEditor: () => void;
+        onFocusEditor?: () => void;
         onGoTo: (position: CursorPosition) => void;
     }
 
@@ -43,6 +44,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         problems,
         outline,
         showAutosave,
+        insights = true,
         stickyClass,
         onFocusEditor,
         onGoTo
@@ -62,6 +64,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     class="editor-chrome editor-status-bar sticky {stickyClass} z-20 flex min-h-8 items-center justify-between gap-3 rounded-b-md border-t px-3 font-mono text-xxs select-none sm:px-4">
     <div
         class="flex min-w-0 scrollbar-none items-center gap-3 overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        {#if insights}
         <Dropdown
             ariaLabel="Problems"
             placement="top-start"
@@ -173,6 +176,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
                 </div>
             {/snippet}
         </Dropdown>
+        {/if}
         <span class="editor-theme-foreground shrink-0">Ln {line}, Col {column}</span>
         <span class="flex shrink-0 items-center gap-1">
             <ListIndentIncrease class="hidden size-3 sm:inline-flex" />

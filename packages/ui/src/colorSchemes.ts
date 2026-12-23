@@ -61,7 +61,7 @@ export const BASE16_SLOT_ROLES: Record<Base16Slot, string> = {
     base0F: 'Embedded tags'
 };
 
-export const DEFAULT_SCHEMES: Record<SchemeMode, string> = { light: 'github', dark: 'github-dark' };
+export const DEFAULT_SCHEMES: Record<SchemeMode, string> = { light: 'one-light', dark: 'one-dark' };
 export const THEME_DEFAULT: ThemeSettings = { ...DEFAULT_SCHEMES, custom: [] };
 export const CUSTOM_SCHEME_LIMIT = 12;
 export const SCHEME_NAME_MAX = 40;
@@ -301,7 +301,8 @@ export function schemeRoles(palette: Base16Palette): Record<SchemeRole, string> 
     const surfaces = [background, surfaceSubtle];
     const fg = legible(palette.base05, surfaces, palette.base07);
     const text = (color: string) => legible(color, surfaces, fg);
-    const fgAccent = text(palette.base0D);
+    const inlineCode = mixHex(palette.base05, surfaceSubtle, 0.12);
+    const fgAccent = legible(palette.base0D, [...surfaces, inlineCode], fg);
     const fgDanger = text(palette.base08);
     const accentHover = mixHex(fgAccent, fg, 0.85);
     const labels = [background, fg, '#ffffff', '#000000'];

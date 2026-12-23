@@ -369,6 +369,11 @@ function readable(color: string, background: string, foreground: string): string
     return color;
 }
 
+function legible(color: string, background: string, foreground: string): string {
+    const activeLine = mixHex(background, foreground, 0.92);
+    return readable(readable(color, activeLine, foreground), background, foreground);
+}
+
 export async function hljsOverrides(
     name: string,
     schemePalette: Base16Palette
@@ -400,12 +405,20 @@ export async function hljsOverrides(
     const original = (key: string | undefined): string =>
         (key && (colors.get(key) ?? original(byKey.get(key)?.parent))) || foreground;
     for (const token of TOKENS) {
-        const color =
-            token.key === 'comment'
-                ? original(token.key)
-                : readable(original(token.key), background, foreground);
+        const color = legible(original(token.key), background, foreground);
         const fallback = token.slot ? schemePalette[token.slot] : foreground;
         if (color !== fallback) overrides[`--hl-${token.key}`] = color;
+    }
+    return overrides;
+}
+
+export function paletteOverrides(schemePalette: Base16Palette): Record<string, string> {
+    const overrides: Record<string, string> = {};
+    for (const token of TOKENS) {
+        if (!token.slot) continue;
+        const original = schemePalette[token.slot];
+        const color = legible(original, schemePalette.base00, schemePalette.base05);
+        if (color !== original) overrides[`--hl-${token.key}`] = color;
     }
     return overrides;
 }
@@ -419,7 +432,9 @@ export async function resolveSchemes(): Promise<
             const schemePalette =
                 'base16' in source ? await base16Palette(source.base16) : source.palette;
             const overrides =
-                'hljs' in source ? await hljsOverrides(source.hljs, schemePalette) : {};
+                'hljs' in source
+                    ? await hljsOverrides(source.hljs, schemePalette)
+                    : paletteOverrides(schemePalette);
             return {
                 id: spec.id,
                 name: spec.name,
