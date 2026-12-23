@@ -16,7 +16,7 @@ The packages ship Svelte 5 and TypeScript source for SvelteKit or Vite projects:
 bun add @mdrs/dom @farhnkrnapratma/docs-ui
 ```
 
-[Usage](docs/01-usage.md) shows how to enhance rendered MDRS and set up the editor.
+The [documentation](docs/README.md) covers installing the packages, rendering MDRS, the editor, theming, building a docs site from repositories, and deploying it with any CI.
 
 ## Contributing
 
