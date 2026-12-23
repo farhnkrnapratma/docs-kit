@@ -17,10 +17,22 @@
         }
     },
     "dependencies": {
-        "@mdrs/core": "^0.1.0-alpha.8"
+        "@farhnkrnapratma/docs-ui": "workspace:^",
+        "@mdrs/core": "^0.1.0-alpha.8",
+        "@mdrs/dom": "workspace:^",
+        "@sveltejs/adapter-static": "^4.0.2",
+        "@sveltejs/kit": "^3.6.0",
+        "@sveltejs/vite-plugin-svelte": "^7.4.0",
+        "@tailwindcss/vite": "^4.3.5",
+        "svelte": "^5.63.0",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8.4.5"
     },
     "publishConfig": {
         "access": "public"
     },
-    "private": true
+    "private": true,
+    "bin": {
+        "docs-kit": "./src/cli.ts"
+    }
 }

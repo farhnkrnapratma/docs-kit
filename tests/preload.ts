@@ -59,6 +59,39 @@ Element.prototype.animate = function animate(_frames: unknown, options?: unknown
     return animation as unknown as Animation;
 };
 
+const kitPage = (route: string, title: string, lastUpdated: string) => ({
+    source: 'kit',
+    route,
+    file: `docs${route}.md`,
+    title,
+    description: route === '/docs' ? 'Start here' : '',
+    order: [1],
+    html: `<h2 id="mdrs-intro">Intro</h2><p>${title} body</p>`,
+    headings: [{ id: 'mdrs-intro', text: 'Intro', level: 2 }],
+    editUrl: `https://github.com/o/kit/edit/develop/docs${route}.md`,
+    sourceUrl: `https://github.com/o/kit/blob/abc/docs${route}.md`,
+    lastUpdated
+});
+
+export const kitSite = {
+    title: 'Kit',
+    description: 'Docs',
+    url: 'https://kit.test',
+    navbar: [{ label: 'GitHub', href: 'https://github.com/o/kit', external: true }],
+    footer: [{ label: 'Project', links: [{ label: 'Source', href: 'https://github.com/o/kit' }] }],
+    license: 'MIT',
+    pages: [
+        kitPage('/docs', 'Kit', '2026-12-22T09:00:00+07:00'),
+        kitPage('/docs/usage', 'Usage', ''),
+        kitPage('/docs/options', 'Options', '2026-12-23T09:00:00+07:00')
+    ],
+    nav: [
+        { href: '/docs', label: 'Kit' },
+        { href: '/docs/usage', label: 'Usage' },
+        { href: '/docs/options', label: 'Options', section: 'Reference' }
+    ]
+};
+
 const modules = new URL('../node_modules/', import.meta.url).pathname;
 const redirects: Record<string, string> = {
     svelte: 'svelte/src/index-client.js',
@@ -134,6 +167,11 @@ Bun.plugin({
             },
             loader: 'object'
         }));
+        build.module('virtual:docs-kit/site', () => ({
+            exports: { default: kitSite },
+            loader: 'object'
+        }));
+        build.module('docs-kit:styles', () => ({ exports: {}, loader: 'object' }));
         build.module('cloudflare:workers', () => ({
             exports: { env: {}, waitUntil: noop },
             loader: 'object'

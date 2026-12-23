@@ -7,3 +7,5 @@ export type { DocAsset, DocPage, LoadedDocs, LoadOptions } from './load.ts';
 export { loadDocs } from './load.ts';
 export type { NavItem } from './nav.ts';
 export { buildNav } from './nav.ts';
+export type { SiteConfig, SiteLink } from './site.ts';
+export { defineConfig } from './site.ts';
