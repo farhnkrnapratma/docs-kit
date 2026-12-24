@@ -132,7 +132,7 @@ describe('link rewriting', () => {
             ['docs/04-syntax/README.md', '/docs/syntax']
         ]),
         anchors: new Map([
-            ['/docs/usage', new Set(['mdrs-install'])],
+            ['/docs/usage', new Set(['mdrs-install', 'mdrs-fn-1', 'mdrs-café'])],
             ['/docs/output', new Set(['mdrs-icons'])]
         ]),
         files: new Set([
@@ -151,10 +151,11 @@ describe('link rewriting', () => {
     test('internal links, anchors, assets and files outside docs', () => {
         const html = [
             '<a href="02-output.md#icons">',
-            '<a href="02-output.md#missing">',
             '<a href="04-syntax/">',
             '<a href="#install">',
-            '<a href="#fn-1">',
+            '<a href="#mdrs-fn-1">',
+            '<a href="#caf%C3%A9">',
+            '<a href="#">',
             '<img src="img/a%20b.png">',
             '<a href="../LICENSE">',
             '<a href="../src?plain=1">',
@@ -168,10 +169,11 @@ describe('link rewriting', () => {
         expect(result.html).toBe(
             [
                 '<a href="/docs/output#mdrs-icons">',
-                '<a href="/docs/output#missing">',
                 '<a href="/docs/syntax">',
                 '<a href="#mdrs-install">',
-                '<a href="#fn-1">',
+                '<a href="#mdrs-fn-1">',
+                '<a href="#mdrs-caf%C3%A9">',
+                '<a href="#">',
                 '<img src="/assets/o/r/img/a%20b.png">',
                 '<a href="https://github.com/o/r/blob/abc/LICENSE">',
                 '<a href="https://github.com/o/r/tree/abc/src?plain=1">',
@@ -194,13 +196,17 @@ describe('link rewriting', () => {
 
     test('broken links and links that leave the repository are errors', () => {
         const result = rewriteLinks(
-            '<a href="03-missing.md"><img src="img/none.png"><a href="../../x">',
+            '<a href="03-missing.md"><img src="img/none.png"><a href="../../x"><a href="02-output.md#missing"><a href="#gone"><a href="04-syntax/#top"><a href="#%E0">',
             context
         );
         expect(result.errors).toEqual([
             'docs/01-usage.md: 03-missing.md does not exist',
             'docs/01-usage.md: img/none.png does not exist',
-            'docs/01-usage.md: ../../x points outside the repository'
+            'docs/01-usage.md: ../../x points outside the repository',
+            'docs/01-usage.md: 02-output.md#missing points to a missing heading',
+            'docs/01-usage.md: #gone points to a missing heading',
+            'docs/01-usage.md: 04-syntax/#top points to a missing heading',
+            'docs/01-usage.md: #%E0 points to a missing heading'
         ]);
     });
 });

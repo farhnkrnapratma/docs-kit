@@ -25,10 +25,21 @@ const encodePath = (path: string) => path.split('/').map(encodeURIComponent).joi
 
 const ABSOLUTE = /^([a-z][a-z\d+.-]*:|\/)/i;
 
-function anchor(hash: string, ids: Set<string> | undefined) {
-    if (!hash) return '';
+function decode(id: string) {
+    try {
+        return decodeURIComponent(id);
+    } catch {
+        return id;
+    }
+}
+
+function anchor(hash: string, ids: Set<string> | undefined, missing: () => void) {
+    if (hash.length <= 1) return hash;
     const id = hash.slice(1);
-    return ids?.has(`mdrs-${id}`) ? `#mdrs-${id}` : hash;
+    const decoded = decode(id);
+    if (ids?.has(`mdrs-${decoded}`)) return `#mdrs-${id}`;
+    if (!ids?.has(decoded)) missing();
+    return hash;
 }
 
 function isDirectory(files: Set<string>, path: string) {
@@ -42,8 +53,9 @@ export function rewriteLinks(html: string, context: LinkContext): RewrittenLinks
     const errors: string[] = [];
     const page = context.routes.get(context.file) as string;
     const rewritten = html.replace(/\b(href|src)="([^"]*)"/g, (match, attribute, value) => {
+        const missing = () => errors.push(`${context.file}: ${value} points to a missing heading`);
         if (value.startsWith('#'))
-            return `${attribute}="${anchor(value, context.anchors.get(page))}"`;
+            return `${attribute}="${anchor(value, context.anchors.get(page), missing)}"`;
         if (!value || ABSOLUTE.test(value)) return match;
         const split = value.search(/[?#]/);
         const pathPart = split < 0 ? value : value.slice(0, split);
@@ -61,7 +73,7 @@ export function rewriteLinks(html: string, context: LinkContext): RewrittenLinks
             context.routes.get(`${target}/index.md`);
         if (route) {
             const hash = suffix.startsWith('#') ? suffix : '';
-            return `${attribute}="${encodePath(route)}${anchor(hash, context.anchors.get(route))}"`;
+            return `${attribute}="${encodePath(route)}${anchor(hash, context.anchors.get(route), missing)}"`;
         }
         const directory = !context.files.has(target) && isDirectory(context.files, target);
         if (!context.files.has(target) && !directory) {

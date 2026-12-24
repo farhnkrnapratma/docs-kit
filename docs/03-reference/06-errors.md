@@ -45,14 +45,13 @@ docs/README.md: 02-guides/09-missing.md does not exist
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `<file>: <link> does not exist` | A link points to a file that is not in the repository at the locked commit | Fix the link in the documented repository, then `lock --update` |
+| `<file>: <link> points to a missing heading` | A link names a heading (`page.md#section` or `#section`) that the target page does not have. The part after `#` may leave out the `mdrs-` prefix | Fix the part after `#`, or rename the heading |
 | `<file>: <link> points outside the repository` | A relative link climbs above the repository root | Link inside the repository, or use a full URL |
 | `<file> resolves outside the repository` | A file in the docs folder is a link to a path outside the repository | Replace the link with the file |
 | `<file> has no title: add a # heading or a title in front matter` | The page starts with neither | Add `# Title` or `title:` |
 | `<file> does not render: <reason>` | MDRS could not render the page | Fix the syntax the reason names |
 | `<file> and <other> both map to <route>` | Two files of one source get the same address, such as `README.md` and `index.md` in one folder, or `01-a.md` and `a.md` | Rename or remove one |
 | `<source>:<file> and <other> both map to <route>` | Two sources produce the same address | Give the sources different `mount` values |
-
-A link to a heading (`page.md#section`) is not checked: a missing heading only means the page opens at the top.
 
 ## Build
 

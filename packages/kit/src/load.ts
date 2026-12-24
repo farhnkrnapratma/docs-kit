@@ -102,7 +102,7 @@ export function loadSource(
     const anchors = new Map(
         rendered.map(page => [
             routes.get(page.file) as string,
-            new Set(page.headings.map(heading => heading.id))
+            new Set(Array.from(page.html.matchAll(/\bid="([^"]*)"/g), match => match[1]))
         ])
     );
     const files = new Set(checkout.files);

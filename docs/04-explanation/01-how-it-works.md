@@ -44,7 +44,7 @@ The pages stay in the repository they document, next to the code they describe, 
 
 ## A strict build
 
-The build stops on problems that a reader would otherwise find: a link to a missing page or file, a page without a title, two pages at one address, or a link to an address the site does not have. All page problems are collected and printed together, so one run shows every fix to make.
+The build stops on problems that a reader would otherwise find: a link to a missing page, file or heading, a page without a title, two pages at one address, or a link to an address the site does not have. All page problems are collected and printed together, so one run shows every fix to make.
 
 Both `lock` commands load and check every page without building the site, so the same checks run in a few seconds, before a full build.
 

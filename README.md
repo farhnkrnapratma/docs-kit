@@ -56,7 +56,7 @@ bun add @farhnkrnapratma/docs-ui @mdrs/dom @mdrs/core
 - **Charts and diagrams:** MDRS chart blocks and Mermaid diagrams are drawn in the browser, without a server.
 - **An editor that knows MDRS:** diagnostics, completion, hover and a live preview in `@mdrs/editor`, plus a code editor for any language.
 - **Docs sites from your repositories:** the `docs-kit` command builds a static site from the `docs/` folders of Git repositories, pinned to commits.
-- **Broken links never ship:** the build stops on a link to a missing page or file, and on a page without a title.
+- **Broken links never ship:** the build stops on a link to a missing page, file or heading, and on a page without a title.
 - **Accessible:** every component is built for WCAG 2.2 AA and checked with axe at desktop and phone sizes.
 
 ## Documentation
