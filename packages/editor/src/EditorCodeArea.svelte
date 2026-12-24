@@ -22,7 +22,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         offsetAt,
         placeBlock,
         placeDefine,
-        verbatimFence,
+        literalFence,
         toggleLinePrefix,
         wrapSelection,
         type CursorPosition,
@@ -204,12 +204,12 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         );
     }
 
-    export function insertVerbatim() {
+    export function insertLiteral() {
         if (!textarea) return;
         const { selectionStart, selectionEnd } = textarea;
-        const fence = verbatimFence((value || '').substring(selectionStart, selectionEnd));
+        const fence = literalFence((value || '').substring(selectionStart, selectionEnd));
         applyEdit(
-            placeBlock(value || '', selectionStart, selectionEnd, `${fence}verbatim\n`, `\n${fence}`),
+            placeBlock(value || '', selectionStart, selectionEnd, `${fence}literal\n`, `\n${fence}`),
             true
         );
     }

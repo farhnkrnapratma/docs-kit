@@ -243,7 +243,7 @@ test('every toolbar button and block inserts its markup', async () => {
         await settle();
     }
     expect(ui.state.value).toContain(':::define');
-    expect(ui.state.value).toContain('verbatim');
+    expect(ui.state.value).toContain(':::literal');
 
     choose(fileInput(ui.target, /image/), new File(['x'], 'My Photo.png'));
     choose(fileInput(ui.target, /image/), new File(['x'], 'fail.png'));

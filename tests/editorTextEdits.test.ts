@@ -12,7 +12,7 @@ import {
     insertIndent,
     offsetAt,
     toggleLinePrefix,
-    verbatimFence,
+    literalFence,
     wrapSelection
 } from '../packages/editor/src/textEdits.ts';
 import { editorProblems, problemLines } from '../packages/editor/src/problems.ts';
@@ -101,10 +101,10 @@ describe('editor text edits', () => {
         });
     });
 
-    test('verbatimFence uses more colons than any directive line inside', () => {
-        expect(verbatimFence('plain text')).toBe(':::');
-        expect(verbatimFence(':::note\nx\n:::')).toBe('::::');
-        expect(verbatimFence('a\n  :::::details\n::')).toBe('::::::');
+    test('literalFence uses more colons than any directive line inside', () => {
+        expect(literalFence('plain text')).toBe(':::');
+        expect(literalFence(':::note\nx\n:::')).toBe('::::');
+        expect(literalFence('a\n  :::::details\n::')).toBe('::::::');
     });
 
     test('insertIndent replaces the selection with the indent', () => {

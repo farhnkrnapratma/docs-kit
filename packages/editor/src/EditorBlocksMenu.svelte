@@ -34,10 +34,10 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     interface Props {
         insertBlock: (opening: string, closing?: string) => void;
         insertDefine: () => void;
-        insertVerbatim: () => void;
+        insertLiteral: () => void;
     }
 
-    let { insertBlock, insertDefine, insertVerbatim }: Props = $props();
+    let { insertBlock, insertDefine, insertLiteral }: Props = $props();
 
     interface Block {
         label: string;
@@ -135,7 +135,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
                     icon: BookOpen,
                     insert: () => insertBlock(':::references\n[^1]: Source\n\n:::')
                 },
-                { label: 'Verbatim', icon: Type, insert: () => insertVerbatim() }
+                { label: 'Literal', icon: Type, insert: () => insertLiteral() }
             ]
         }
     ];

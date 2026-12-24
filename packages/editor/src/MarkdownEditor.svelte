@@ -127,8 +127,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         codeArea?.insertBlock(opening, closing);
     }
 
-    function insertVerbatim() {
-        codeArea?.insertVerbatim();
+    function insertLiteral() {
+        codeArea?.insertLiteral();
     }
 
     function insertDefine() {
@@ -161,7 +161,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
                 <EditorBlocksMenu
                     {insertBlock}
                     {insertDefine}
-                    {insertVerbatim} />
+                    {insertLiteral} />
             {/snippet}
         </EditorViewBar>
         {#if activeTab === 'editor'}

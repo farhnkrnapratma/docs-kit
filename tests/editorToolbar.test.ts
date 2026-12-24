@@ -82,7 +82,7 @@ test('every MDRS block in the blocks panel inserts its block', () => {
     const { target, done } = setup(EditorBlocksMenu as never, {
         insertBlock: record('insertBlock'),
         insertDefine: record('insertDefine'),
-        insertVerbatim: record('insertVerbatim')
+        insertLiteral: record('insertLiteral')
     });
     const trigger = target.querySelector<HTMLButtonElement>(
         'button[aria-label="Insert an MDRS block"]'
@@ -104,7 +104,7 @@ test('every MDRS block in the blocks panel inserts its block', () => {
     expect(total).toBe(18);
     expect(calls.length).toBe(18);
     expect(calls).toContainEqual(['insertDefine']);
-    expect(calls).toContainEqual(['insertVerbatim']);
+    expect(calls).toContainEqual(['insertLiteral']);
     expect(calls).toContainEqual(['insertBlock', ':::note\n', '\n:::']);
     expect(calls).toContainEqual(['insertBlock', ':::if true\n', '\n:::endif']);
     done();
