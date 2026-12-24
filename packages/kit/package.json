@@ -18,7 +18,7 @@
     },
     "dependencies": {
         "@farhnkrnapratma/docs-ui": "workspace:^",
-        "@mdrs/core": "^0.1.0-alpha.8",
+        "@mdrs/core": "^0.1.0-alpha.9",
         "@mdrs/dom": "workspace:^",
         "@sveltejs/adapter-static": "^4.0.2",
         "@sveltejs/kit": "^3.6.0",
