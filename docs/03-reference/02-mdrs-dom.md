@@ -42,7 +42,7 @@ Makes each heading in `container` a link to itself. Headings inside charts and d
 ### Heading helpers
 
 - `resolveMdrsHash(hash, container?)` finds the element a URL hash points to, accepting both `#install` and `#mdrs-install`.
-- `mdrsFragment(id)` strips the `mdrs-` prefix from a heading id.
+- `mdrsFragment(id)` strips the `mdrs-` prefix from a heading id: `mdrsFragment('mdrs-install')` returns `install`.
 - `activateHeadingAnchor(anchor)` marks one heading anchor as the active one.
 
 ## Code blocks
@@ -79,3 +79,7 @@ Draws one chart from a `ChartSpec`, the same format as an MDRS chart block. `enh
 ## highlight.js grammars
 
 `mermaidLanguage` is a highlight.js grammar for Mermaid. `@mdrs/dom` registers it, and the MDRS grammar, with highlight.js when it loads.
+
+---
+
+[Index](../README.md) · Previous: [`@farhnkrnapratma/docs-ui`](01-docs-ui.md) · Next: [`@mdrs/editor`](03-mdrs-editor.md)

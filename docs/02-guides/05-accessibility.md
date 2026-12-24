@@ -1,6 +1,11 @@
-# Accessibility
+# Keep pages accessible
 
 Every page on the docs-kit sites is checked against WCAG 2.2 AA at desktop and phone widths before it ships. The components are built for that bar; this page covers what they give you and how to keep your own pages there.
+
+## Prerequisites
+
+- An app set up as in [Install the packages](../01-getting-started/01-install.md).
+- For the automated check: `bun add -d @playwright/test @axe-core/playwright` and `bunx playwright install chromium`.
 
 ## Reader settings
 
@@ -14,7 +19,7 @@ Every page on the docs-kit sites is checked against WCAG 2.2 AA at desktop and p
 | Dyslexic-friendly font | Switches the site, except code, to Lexend |
 | Font scale | Scales text to 100, 110, 120, 130, 140 or 150 percent |
 
-Call `a11yStore.init()` once on mount, as in [Install the packages](../01-getting-started/01-install.md#6-build-the-layout). `accessibility-init.js` applies the saved settings before the first paint.
+Call `a11yStore.init()` once on mount, as in [Install the packages](../01-getting-started/01-install.md#5-build-the-layout). `accessibility-init.js` applies the saved settings before the first paint.
 
 ## What the components handle
 
@@ -30,7 +35,7 @@ Call `a11yStore.init()` once on mount, as in [Install the packages](../01-gettin
 - Give images alt text. MDRS writes it from `![alt](src)`.
 - Label icon buttons: `IconButton` takes an `ariaLabel`.
 - Make scrollable output regions focusable (`tabindex="0"`) with a `role` and an `aria-label`, so keyboard users can scroll them.
-- Check contrast when you add a [custom colour scheme](04-theming.md#add-your-own-scheme).
+- Check contrast when you add a [custom colour scheme](04-theming.md#2-add-your-own-scheme).
 
 ## Check pages with axe
 
@@ -59,3 +64,29 @@ for (const path of ['/', '/docs']) {
 ```
 
 Run it against the built site, under the same CSP you deploy with, so a blocked script shows up as a console error. Give `playwright.config.ts` two projects, such as `Desktop Chrome` and `Pixel 7`, to cover both widths.
+
+When a page fails, the test prints one line per rule with the elements that break it, for example:
+
+```text
+color-contrast: .note-text
+scrollable-region-focusable: .output
+```
+
+The rule id (`color-contrast`) is the name to look up in the [axe rule list](https://dequeuniversity.com/rules/axe/).
+
+## Troubleshooting
+
+| axe rule | Usual cause and fix |
+| --- | --- |
+| `color-contrast` | Secondary text on a custom scheme is too light. Darken `base04` (light schemes) or lighten it (dark schemes) |
+| `scrollable-region-focusable` | A scrolling box cannot be reached with the keyboard. Add `tabindex="0"`, a `role` and an `aria-label` |
+| `heading-order` | A heading level was skipped, such as `h2` then `h4` |
+| `button-name` | An icon button has no name. Pass `ariaLabel` to `IconButton` |
+
+## Next steps
+
+- [Deploy with any CI](06-deploy.md), with the check as a step before deploying.
+
+---
+
+[Index](../README.md) · Previous: [Change the theme](04-theming.md) · Next: [Deploy with any CI](06-deploy.md)

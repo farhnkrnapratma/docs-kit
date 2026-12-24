@@ -42,9 +42,13 @@ With `language="mdrs"`, the editor adds diagnostics, completion and hover, as lo
 
 ## Functions
 
-- `highlightCode(code, language)` returns highlighted HTML, or the escaped code when highlight.js does not know the language.
+- `highlightCode(code, language)` returns highlighted HTML, or the escaped code when highlight.js does not know the language. `highlightCode('const x = 1;', 'ts')` returns `<span class="hljs-keyword">const</span> x = <span class="hljs-number">1</span>;`, and `highlightCode('<b>', 'nope')` returns `&lt;b&gt;`.
 - `wrapSelection(value, start, end, prefix, suffix?)` wraps the selection, or unwraps it when it is already wrapped, and returns a `TextEdit`.
 - `continueBlock(value, start, end)` handles Enter in a list, task list or quote: it starts the next item, or removes an empty item to end the block. It returns `null` outside those blocks.
 - `assetMarkdown(url, alt)` returns the MDRS for an image.
 
-`TextEdit` is `{ value, selectionStart, selectionEnd }`: the new text and where to put the selection.
+`TextEdit` is `{ value, selectionStart, selectionEnd }`: the new text and where to put the selection. [Add an editor](../02-guides/02-editor.md#build-your-own-toolbar-with-the-text-helpers) shows each helper's output.
+
+---
+
+[Index](../README.md) · Previous: [`@mdrs/dom`](02-mdrs-dom.md) · Next: [`docs.config.ts`](04-docs-config.md)

@@ -1,6 +1,14 @@
-# Deploying with any CI
+# Deploy with any CI
 
 A docs-kit site builds to plain static files in `dist/`, so any static host can serve it and any CI service can build it. This page gives the recipe once, then the same recipe for four CI services. The docs-kit sites themselves use CircleCI and Cloudflare Workers.
+
+## Prerequisites
+
+- A site that builds locally, as in [Build a docs site](../01-getting-started/02-docs-site.md).
+- The site repository on a Git host your CI service can read.
+- For Cloudflare Workers: a Cloudflare account and an API token, described below.
+
+The pipelines call `bunx docs-kit`, which needs `@farhnkrnapratma/docs-kit` in the site's `devDependencies`. The package is not on npm yet; until it is, replace `bunx docs-kit` with `bun <path>/packages/kit/src/cli.ts` after a step that clones docs-kit and runs `bun install` in it.
 
 ## The recipe
 
@@ -219,3 +227,21 @@ Forgejo Actions reads the GitHub Actions workflow above unchanged, if your runne
 ## Checking pages in CI
 
 Add the [axe check](05-accessibility.md#check-pages-with-axe) as a job after `build`, using the `mcr.microsoft.com/playwright` image that matches your `@playwright/test` version, and make `deploy` require it.
+
+## Troubleshooting
+
+| Message | Fix |
+| --- | --- |
+| `docs-kit: <name> is not locked: run docs-kit lock --update` | `docs.lock.json` was not committed, or is older than the config. Run `docs-kit lock --update` locally and commit it |
+| `git clone ... failed` | The CI job cannot reach a source repository. Check its network access, and for a private repository the credentials and the source's `url` |
+| `Authentication error` or `403` from `cf deploy` | The token is missing, expired, or lacks permission to edit the Worker. Check that the deploy job, and only that job, gets `CLOUDFLARE_API_TOKEN` |
+| `cf` fails under Bun | `cf` needs Node.js 22.18 or later. Run it with `npx` in a Node image, as in the examples |
+
+## Next steps
+
+- [The command line](../03-reference/05-cli.md) reference.
+- [Errors](../03-reference/06-errors.md), for every build message.
+
+---
+
+[Index](../README.md) · Previous: [Keep pages accessible](05-accessibility.md) · Next: [Reference](../03-reference/README.md)
