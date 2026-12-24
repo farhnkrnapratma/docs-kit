@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 import hljs from 'highlight.js';
-import { mdrsLanguage } from '@mdrs/language-server/highlight';
+import { mdrsLanguage } from '@mdrs/core/highlight';
 import { mermaidLanguage } from '@mdrs/dom/mermaidHighlight.ts';
 
 hljs.registerLanguage('mdrs', mdrsLanguage);

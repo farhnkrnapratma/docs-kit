@@ -8,7 +8,7 @@ Shared packages for the [pelers](https://github.com/farhnkrnapratma/pelers-websi
 | --- | --- |
 | [`@farhnkrnapratma/docs-ui`](packages/ui) | Design tokens, fonts, theme and accessibility stores, and Svelte components |
 | [`@mdrs/dom`](packages/dom) | Browser enhancements for HTML rendered by [`@mdrs/core`](https://github.com/farhnkrnapratma/mdrs): highlighted code blocks, tabs, charts, Mermaid diagrams drawn by [pelers](https://github.com/farhnkrnapratma/pelers), and heading anchors |
-| [`@mdrs/editor`](packages/editor) | An MDRS editor with syntax highlighting, a formatting toolbar, a live preview, and diagnostics, completion, hover and an outline from [`@mdrs/language-server`](https://github.com/farhnkrnapratma/mdrs-language-server) |
+| [`@mdrs/editor`](packages/editor) | An MDRS editor with syntax highlighting, a formatting toolbar, a live preview, and diagnostics, completion, hover and an outline from [`@mdrs/core/language`](https://github.com/farhnkrnapratma/mdrs) |
 
 The packages ship Svelte 5 and TypeScript source for SvelteKit or Vite projects:
 
@@ -16,7 +16,7 @@ The packages ship Svelte 5 and TypeScript source for SvelteKit or Vite projects:
 bun add @mdrs/dom @farhnkrnapratma/docs-ui
 ```
 
-[Usage](docs/01-usage.md) shows how to enhance rendered MDRS and set up the editor.
+The [documentation](docs/README.md) covers installing the packages, rendering MDRS, the editor, theming, building a docs site from repositories, and deploying it with any CI.
 
 ## Contributing
 

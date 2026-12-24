@@ -15,6 +15,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     import { outline as documentOutline, type OutlineEntry } from './language';
     import { EditorPreferences } from './preferences.svelte';
     import { editorProblems, problemLines, type EditorProblem } from './problems';
+    import { languageState, loadLanguage } from './languageState.svelte';
 
     interface Props {
         value?: string;
@@ -45,6 +46,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
         preferences.load();
         if (wrap !== undefined) preferences.lineWrapMode = wrap ? 'soft' : 'none';
         if (lineNumbers !== undefined) preferences.showLineNumbers = lineNumbers;
+        if (language === 'mdrs')
+            loadLanguage().catch(console.error);
     });
 
     let cursor = $state({ line: 1, column: 1 });
@@ -57,7 +60,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     const linesWithProblems = $derived(problemLines(problems));
 
     $effect(() => {
-        if (language !== 'mdrs') return;
+        if (language !== 'mdrs' || !languageState.ready) return;
         const content = value;
         const timer = setTimeout(() => {
             problems = editorProblems(content);
