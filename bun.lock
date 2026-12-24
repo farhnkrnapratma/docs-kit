@@ -26,12 +26,12 @@
     },
     "packages/dom": {
       "name": "@mdrs/dom",
-      "version": "0.4.0",
+      "version": "0.1.0-alpha.1",
       "dependencies": {
         "@farhnkrnapratma/docs-ui": "workspace:^",
         "@farhnkrnapratma/pelers": "^1.0.0-alpha4",
         "@lucide/svelte": "^1.94.0",
-        "@mdrs/core": "^0.1.0-alpha.9",
+        "@mdrs/core": "^0.1.0-alpha.1",
         "d3-scale": "^4.0.3",
         "d3-shape": "^3.2.1",
         "highlight.js": "^11.13.0",
@@ -50,11 +50,11 @@
     },
     "packages/editor": {
       "name": "@mdrs/editor",
-      "version": "0.4.0",
+      "version": "0.1.0-alpha.1",
       "dependencies": {
         "@farhnkrnapratma/docs-ui": "workspace:^",
         "@lucide/svelte": "^1.94.0",
-        "@mdrs/core": "^0.1.0-alpha.9",
+        "@mdrs/core": "^0.1.0-alpha.1",
         "@mdrs/dom": "workspace:^",
         "highlight.js": "^11.13.0",
         "katex": "^0.19.1",
@@ -66,13 +66,13 @@
     },
     "packages/kit": {
       "name": "@farhnkrnapratma/docs-kit",
-      "version": "0.4.0",
+      "version": "0.1.0-alpha.1",
       "bin": {
         "docs-kit": "./src/cli.ts",
       },
       "dependencies": {
         "@farhnkrnapratma/docs-ui": "workspace:^",
-        "@mdrs/core": "^0.1.0-alpha.9",
+        "@mdrs/core": "^0.1.0-alpha.1",
         "@mdrs/dom": "workspace:^",
         "@sveltejs/adapter-static": "^4.0.2",
         "@sveltejs/kit": "^3.6.0",
@@ -85,7 +85,7 @@
     },
     "packages/ui": {
       "name": "@farhnkrnapratma/docs-ui",
-      "version": "0.4.0",
+      "version": "0.1.0-alpha.1",
       "dependencies": {
         "@fontsource-variable/archivo": "^5.3.1",
         "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",

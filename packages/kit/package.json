@@ -1,6 +1,6 @@
 {
     "name": "@farhnkrnapratma/docs-kit",
-    "version": "0.4.0",
+    "version": "0.1.0-alpha.1",
     "description": "Build documentation sites from MDRS and Markdown docs kept in product repositories",
     "license": "MIT OR Apache-2.0",
     "repository": {
@@ -18,7 +18,7 @@
     },
     "dependencies": {
         "@farhnkrnapratma/docs-ui": "workspace:^",
-        "@mdrs/core": "^0.1.0-alpha.9",
+        "@mdrs/core": "^0.1.0-alpha.1",
         "@mdrs/dom": "workspace:^",
         "@sveltejs/adapter-static": "^4.0.2",
         "@sveltejs/kit": "^3.6.0",

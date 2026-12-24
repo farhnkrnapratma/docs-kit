@@ -1,6 +1,6 @@
 {
     "name": "@mdrs/editor",
-    "version": "0.4.0",
+    "version": "0.1.0-alpha.1",
     "description": "A Svelte editor for MDRS with syntax highlighting, language-server diagnostics, a formatting toolbar and a live preview.",
     "license": "MIT OR Apache-2.0",
     "author": "Farhan Kurnia Pratama",
@@ -29,7 +29,7 @@
         "@farhnkrnapratma/docs-ui": "workspace:^",
         "@lucide/svelte": "^1.94.0",
         "@mdrs/dom": "workspace:^",
-        "@mdrs/core": "^0.1.0-alpha.9",
+        "@mdrs/core": "^0.1.0-alpha.1",
         "highlight.js": "^11.13.0",
         "katex": "^0.19.1"
     },
