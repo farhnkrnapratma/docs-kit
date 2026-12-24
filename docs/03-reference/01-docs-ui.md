@@ -146,6 +146,12 @@ All stores are Svelte 5 runes objects; read their properties in markup or `$deri
 - Attachments for `{@attach}`: `autoResize(value)` for textareas, `portal(target)`, `focusScope(scope)`, `popoverPosition(options)`, `shortcut(params)`.
 - `themeColors(scheme)` and `themeToken(name, scheme)` read colours of a scheme in script, for example for a canvas. [Change the theme](../02-guides/04-theming.md#read-colours-in-script) shows their output.
 
+## See also
+
+- [Install the packages](../01-getting-started/01-install.md): the components in a working site.
+- [Change the theme](../02-guides/04-theming.md): schemes, `themeStore` and the design tokens.
+- [Build a playground](../02-guides/03-playground.md): `PlaygroundShell` in use.
+
 ---
 
 [Index](../README.md) · Previous: [Reference](README.md) · Next: [`@mdrs/dom`](02-mdrs-dom.md)

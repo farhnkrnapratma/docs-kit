@@ -11,6 +11,11 @@ Every file states its licence in an `SPDX-License-Identifier` header, and the re
 
 `SiteHeader` uses `AccessibilitySelect`, so a site that renders `SiteHeader` includes AGPL-3.0 code. If that does not suit your project, build your own header from the MIT or Apache-2.0 components.
 
+## See also
+
+- [`@farhnkrnapratma/docs-ui`](../03-reference/01-docs-ui.md): the components, including the AGPL ones.
+- [REUSE](https://reuse.software): the specification the repository follows.
+
 ---
 
 [Index](../README.md) · Previous: [How docs-kit works](01-how-it-works.md)

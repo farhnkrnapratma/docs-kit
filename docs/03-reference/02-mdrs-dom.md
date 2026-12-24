@@ -80,6 +80,12 @@ Draws one chart from a `ChartSpec`, the same format as an MDRS chart block. `enh
 
 `mermaidLanguage` is a highlight.js grammar for Mermaid. `@mdrs/dom` registers it, and the MDRS grammar, with highlight.js when it loads.
 
+## See also
+
+- [Render MDRS](../02-guides/01-rendering-mdrs.md): rendering and enhancing step by step.
+- [`@mdrs/editor`](03-mdrs-editor.md): editing the same content.
+- [How docs-kit works](../04-explanation/01-how-it-works.md#rendering-once-at-build-time-enhanced-in-the-browser): why enhancement runs in the browser.
+
 ---
 
 [Index](../README.md) · Previous: [`@farhnkrnapratma/docs-ui`](01-docs-ui.md) · Next: [`@mdrs/editor`](03-mdrs-editor.md)
