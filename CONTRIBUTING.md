@@ -24,7 +24,7 @@ CI also runs `reuse lint`, a TruffleHog secret scan, commitlint and the release 
 
 ## Releasing
 
-Versions are zero-based (`0.y.z-alpha.N` → `-beta.N` → `-rc.N` → `0.y.z`) and each release moves exactly one step. A release tag must fall on a later calendar day (Asia/Jakarta) than the previous one, unless it is a hotfix: the tag message starts with `hotfix:` and the commit comes from a `hotfix/*` branch.
+Versions are zero-based: major is always 0, and versions are `0.y.z[-alpha|beta|rc.N]` (`0.y.z-alpha.N` → `-beta.N` → `-rc.N` → `0.y.z`). Each release moves exactly one step. A release tag must fall on a later calendar day (Asia/Jakarta) than the previous one, unless it is a hotfix: the tag message starts with `hotfix:` and the commit comes from a `hotfix/*` branch.
 
 1. On a `release/X.Y.Z` branch, set `version` in every `packages/*/package.json` to `X.Y.Z`, run `bun install`, and move the `## [Unreleased]` entries of `CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`, dated the day you tag. The changelog is written for people who use the packages, not copied from the commits.
 2. Merge it into `main` and push the signed tag: `git tag -s vX.Y.Z -m "chore(release): X.Y.Z"`. `run release check vX.Y.Z` runs the same check locally first.
