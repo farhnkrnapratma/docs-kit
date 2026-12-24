@@ -57,6 +57,12 @@ sources: [
 
 Files in the site's `static/` folder are served from the site root, for example `static/favicon.svg` at `/favicon.svg`. Without a `favicon.svg`, docs-kit adds a default one.
 
+## See also
+
+- [Build a docs site](../01-getting-started/02-docs-site.md): a config from scratch.
+- [Command line](05-cli.md): the commands that read the config.
+- [How docs-kit works](../04-explanation/01-how-it-works.md#locked-commits): why sources are locked.
+
 ---
 
 [Index](../README.md) · Previous: [`@mdrs/editor`](03-mdrs-editor.md) · Next: [Command line](05-cli.md)

@@ -56,6 +56,12 @@ A docs site renders each page's MDRS to HTML during the build, with `@mdrs/core`
 
 Heading ids get an `mdrs-` prefix (`mdrs-install`), so a heading can never take the id of something else on the page, such as `main`. Links keep the short form (`#install`), and `resolveMdrsHash` maps one to the other.
 
+## See also
+
+- [Build a docs site](../01-getting-started/02-docs-site.md): the design in practice.
+- [Install the packages](../01-getting-started/01-install.md): the setup that compiling source packages needs.
+- [Licensing](02-license.md).
+
 ---
 
 [Index](../README.md) · Previous: [Explanation](README.md) · Next: [Licensing](02-license.md)

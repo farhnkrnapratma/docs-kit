@@ -71,6 +71,12 @@ A link to a heading (`page.md#section`) is not checked: a missing heading only m
 | The page flashes white before turning dark | `theme-init.js` is not loaded, or loads after the page | Load it in `app.html` before `%sveltekit.head%` |
 | `Missing an opaque <name> color for the <scheme> scheme` | `themeToken` got a name that is not a colour token | Pass the full name, such as `--color-accent` |
 
+## See also
+
+- [Command line](05-cli.md): the commands and options.
+- [`docs.config.ts`](04-docs-config.md): the options the config errors refer to.
+- [How docs-kit works](../04-explanation/01-how-it-works.md#a-strict-build): why the build stops on these problems.
+
 ---
 
 [Index](../README.md) · Previous: [Command line](05-cli.md) · Next: [Explanation](../04-explanation/README.md)

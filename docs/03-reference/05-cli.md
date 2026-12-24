@@ -72,6 +72,12 @@ checked 1 source(s), 20 page(s)
 
 Fetched repositories are cached in `.docs-kit/cache/` by commit, so later builds of the same lock do not download them again.
 
+## See also
+
+- [Build a docs site](../01-getting-started/02-docs-site.md): every command in order.
+- [Deploy with any CI](../02-guides/06-deploy.md): the commands in a pipeline.
+- [Errors](06-errors.md): what each message means.
+
 ---
 
 [Index](../README.md) · Previous: [`docs.config.ts`](04-docs-config.md) · Next: [Errors](06-errors.md)

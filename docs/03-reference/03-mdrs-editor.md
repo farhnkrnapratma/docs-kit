@@ -49,6 +49,11 @@ With `language="mdrs"`, the editor adds diagnostics, completion and hover, as lo
 
 `TextEdit` is `{ value, selectionStart, selectionEnd }`: the new text and where to put the selection. [Add an editor](../02-guides/02-editor.md#build-your-own-toolbar-with-the-text-helpers) shows each helper's output.
 
+## See also
+
+- [Add an editor](../02-guides/02-editor.md): both editors and the text helpers in use.
+- [Build a playground](../02-guides/03-playground.md): `CodeEditor` in a full-screen page.
+
 ---
 
 [Index](../README.md) · Previous: [`@mdrs/dom`](02-mdrs-dom.md) · Next: [`docs.config.ts`](04-docs-config.md)
