@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import { findPage, neighbours, pageTitle, site } from '../packages/kit/src/app/lib/site.ts';
 import { entries, load } from '../packages/kit/src/app/routes/[...path]/+page.ts';
@@ -12,6 +12,7 @@ const component = async (path: string) => ((await import(path)) as { default: ne
 const Page = await component('../packages/kit/src/app/routes/[...path]/+page.svelte');
 const Layout = await component('../packages/kit/src/app/routes/+layout.svelte');
 const ErrorPage = await component('../packages/kit/src/app/routes/+error.svelte');
+const Article = await component('../packages/kit/src/app/lib/Article.svelte');
 
 const mounted: object[] = [];
 
@@ -125,5 +126,29 @@ describe('layout and errors', () => {
         const root = render(ErrorPage, {});
         expect(root.querySelector('h1')?.textContent).toBe('200');
         expect(document.title).toBe('200 · Kit');
+    });
+
+    test('the article scrolls to a heading named without the mdrs- prefix, on load and on hash change', async () => {
+        const scroll = spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {});
+        const html = '<h2 id="mdrs-part">Part</h2><h2 id="mdrs-other">Other</h2>';
+        try {
+            location.hash = '#part';
+            render(Article, { html });
+            await tick();
+            expect(scroll.mock.contexts.map(el => (el as HTMLElement).id)).toEqual(['mdrs-part']);
+            location.hash = '#mdrs-other';
+            window.dispatchEvent(new Event('hashchange'));
+            location.hash = '#other';
+            window.dispatchEvent(new Event('hashchange'));
+            location.hash = '#missing';
+            window.dispatchEvent(new Event('hashchange'));
+            expect(scroll.mock.contexts.map(el => (el as HTMLElement).id)).toEqual([
+                'mdrs-part',
+                'mdrs-other'
+            ]);
+        } finally {
+            location.hash = '';
+            scroll.mockRestore();
+        }
     });
 });
