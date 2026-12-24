@@ -1,27 +1,70 @@
 # docs-kit
 
-[![CircleCI](https://dl.circleci.com/status-badge/img/circleci/stZqvYiNAK17m5zy7ERCb/RpvTbkGeG1g7q1HGV9yCaS/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/circleci/stZqvYiNAK17m5zy7ERCb/RpvTbkGeG1g7q1HGV9yCaS/tree/main) [![codecov](https://codecov.io/gh/farhnkrnapratma/docs-kit/graph/badge.svg)](https://codecov.io/gh/farhnkrnapratma/docs-kit) [![@farhnkrnapratma/docs-ui](https://img.shields.io/npm/v/%40farhnkrnapratma%2Fdocs-ui?label=%40farhnkrnapratma%2Fdocs-ui)](https://www.npmjs.com/package/@farhnkrnapratma/docs-ui) [![@mdrs/dom](https://img.shields.io/npm/v/%40mdrs%2Fdom?label=%40mdrs%2Fdom)](https://www.npmjs.com/package/@mdrs/dom) [![@mdrs/editor](https://img.shields.io/npm/v/%40mdrs%2Feditor?label=%40mdrs%2Feditor)](https://www.npmjs.com/package/@mdrs/editor) [![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org) [![Built with Nix](https://img.shields.io/badge/built_with-Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org) [![Checked with Biome](https://img.shields.io/badge/Checked_with-Biome-60a5fa?style=flat&logo=biome)](https://biomejs.dev) ![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%2C%20AGPL--3.0-blue)
+Svelte packages and a static site generator for documentation sites and apps that render [MDRS](https://github.com/farhnkrnapratma/mdrs), the Markdown dialect with live data, charts and diagrams. It powers [pelers.fkp.my.id](https://pelers.fkp.my.id), [markers.fkp.my.id](https://markers.fkp.my.id) and [mdrs.fkp.my.id](https://mdrs.fkp.my.id).
 
-Shared packages for the [pelers](https://github.com/farhnkrnapratma/pelers-website), [markers](https://github.com/farhnkrnapratma/markers-website) and [MDRS](https://github.com/farhnkrnapratma/mdrs-website) documentation sites, and for any site that renders MDRS.
+[![CircleCI](https://dl.circleci.com/status-badge/img/circleci/stZqvYiNAK17m5zy7ERCb/RpvTbkGeG1g7q1HGV9yCaS/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/circleci/stZqvYiNAK17m5zy7ERCb/RpvTbkGeG1g7q1HGV9yCaS/tree/main) [![codecov](https://codecov.io/gh/farhnkrnapratma/docs-kit/graph/badge.svg)](https://codecov.io/gh/farhnkrnapratma/docs-kit) [![@mdrs/dom](https://img.shields.io/npm/v/%40mdrs%2Fdom?label=%40mdrs%2Fdom)](https://www.npmjs.com/package/@mdrs/dom) ![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%2C%20AGPL--3.0-blue)
 
-| Package | What it is |
-| --- | --- |
-| [`@farhnkrnapratma/docs-ui`](packages/ui) | Design tokens, fonts, theme and accessibility stores, and Svelte components |
-| [`@mdrs/dom`](packages/dom) | Browser enhancements for HTML rendered by [`@mdrs/core`](https://github.com/farhnkrnapratma/mdrs): highlighted code blocks, tabs, charts, Mermaid diagrams drawn by [pelers](https://github.com/farhnkrnapratma/pelers), and heading anchors |
-| [`@mdrs/editor`](packages/editor) | An MDRS editor with syntax highlighting, a formatting toolbar, a live preview, and diagnostics, completion, hover and an outline from [`@mdrs/core/language`](https://github.com/farhnkrnapratma/mdrs) |
+## What it looks like
 
-The packages ship Svelte 5 and TypeScript source for SvelteKit or Vite projects:
+MDRS goes in, sanitized HTML with heading ids comes out, and `@mdrs/dom` turns it into a finished page in the browser:
 
-```sh
-bun add @mdrs/dom @farhnkrnapratma/docs-ui
+```markdown
+# Install
+
+Run this once:
+
+:::note
+Read the guide.
+:::
 ```
 
-The [documentation](docs/README.md) covers installing the packages, rendering MDRS, the editor, theming, building a docs site from repositories, and deploying it with any CI.
+Output (from `prepareMarkdownPage`, shortened):
 
-## Contributing
+```html
+<h1 id="mdrs-install">Install</h1>
+<p>Run this once:</p>
+<div class="mdrs-alert mdrs-alert--note">
+  <div class="mdrs-alert-title">…<span>Note</span></div>
+  <div class="mdrs-alert-content"><p>Read the guide.</p></div>
+</div>
+```
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to build, test and submit changes.
+## Quick start
 
-## License
+Add the packages to a SvelteKit 3 app and render a page:
 
-Licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE) or the [MIT License](LICENSE-MIT), at your option, except the files whose `SPDX-License-Identifier` is `AGPL-3.0-only`, which are under the [GNU Affero General Public License v3.0](LICENSES/AGPL-3.0-only.txt): `NavMenu`, `Badge` and `AccessibilitySelect` in `@farhnkrnapratma/docs-ui`. The Paper Mono and Martian Mono fonts are under the [SIL Open Font License 1.1](LICENSES/OFL-1.1.txt).
+```sh
+bun add @farhnkrnapratma/docs-ui @mdrs/dom @mdrs/core
+```
+
+```svelte
+<script lang="ts">
+    import { prepareMarkdownPage } from '@mdrs/core';
+    import MdrsHtml from '@mdrs/dom/MdrsHtml.svelte';
+    const { html } = prepareMarkdownPage('# Hello\n\nWritten in **MDRS**.');
+</script>
+
+<article class="mdrs"><MdrsHtml {html} /></article>
+```
+
+[Install the packages](docs/01-getting-started/01-install.md) walks through the full setup: styles, themes, the header and footer, and a content security policy.
+
+## Features
+
+- **Readable by default:** the Atkinson Hyperlegible Next font, 27 light and dark colour schemes, and reader settings for motion, contrast, focus and font size.
+- **Rich code blocks:** syntax highlighting, copy and download buttons, line numbers and wrapping, with MDRS and Mermaid grammars included.
+- **Charts and diagrams:** MDRS chart blocks and Mermaid diagrams are drawn in the browser, without a server.
+- **An editor that knows MDRS:** diagnostics, completion, hover and a live preview in `@mdrs/editor`, plus a code editor for any language.
+- **Docs sites from your repositories:** the `docs-kit` command builds a static site from the `docs/` folders of Git repositories, pinned to commits.
+- **Broken links never ship:** the build stops on a link to a missing page or file, and on a page without a title.
+- **Accessible:** every component is built for WCAG 2.2 AA and checked with axe at desktop and phone sizes.
+
+## Documentation
+
+[The documentation](docs/README.md) starts with two tutorials, [installing the packages](docs/01-getting-started/01-install.md) and [building a docs site](docs/01-getting-started/02-docs-site.md), then covers task guides, a full reference, and how docs-kit works.
+
+## Contributing, security and license
+
+- Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to build, test and submit changes.
+- Security: report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
+- License: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option, except `NavMenu`, `Badge` and `AccessibilitySelect` in `@farhnkrnapratma/docs-ui`, which are under [AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt), and the Paper Mono and Martian Mono fonts, under [OFL-1.1](LICENSES/OFL-1.1.txt). [Licensing](docs/04-explanation/02-license.md) explains what that means for your site.

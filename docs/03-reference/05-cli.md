@@ -1,10 +1,12 @@
 # Command line
 
+The `docs-kit` command builds and serves a docs site. This page lists every command, option and file it uses.
+
 ```text
 docs-kit <command> [--source name=path] [--port number]
 ```
 
-Run it in the folder that holds `docs.config.ts`, with `bunx docs-kit` or from a `package.json` script.
+Run it in the folder that holds `docs.config.ts`, with `bunx docs-kit` or from a `package.json` script. Until `@farhnkrnapratma/docs-kit` is on npm, run it from a docs-kit clone as `bun <clone>/packages/kit/src/cli.ts`; [Build a docs site](../01-getting-started/02-docs-site.md#prerequisites) sets up an alias.
 
 | Command | What it does |
 | --- | --- |
@@ -17,12 +19,45 @@ Run it in the folder that holds `docs.config.ts`, with `bunx docs-kit` or from a
 
 Every command except `help` also loads every page, so `lock` catches broken links and missing titles without a full build.
 
+Every command exits with `0` on success and `1` on an error, after printing the message prefixed with `docs-kit:`.
+
+## Examples
+
+```sh
+docs-kit help
+```
+
+Output:
+
+```text
+Usage: docs-kit <command> [--source name=path] [--port number]
+
+Commands:
+  lock [--update]  check docs.lock.json, or pin every source to its current sha
+  dev              serve the site with live reload
+  build            build the static site into dist/
+  preview          serve the built site
+```
+
+```sh
+docs-kit lock --update
+docs-kit lock
+```
+
+Output:
+
+```text
+locked 1 source(s), 20 page(s)
+checked 1 source(s), 20 page(s)
+```
+
 ## Options
 
-| Option | |
-| --- | --- |
-| `--source name=path` | Read source `name` from a local checkout instead of the lock, including files not committed yet. Repeat it for several sources |
-| `--port number` | Port for `dev` and `preview`. Fails if the port is taken |
+| Option | Type | Default | Description | Example |
+| --- | --- | --- | --- | --- |
+| `--update` | flag | off | With `lock`: write `docs.lock.json` instead of checking it | `docs-kit lock --update` |
+| `--source name=path` | `string` | | Read source `name` from a local checkout instead of the lock, including files not committed yet. Repeat it for several sources | `docs-kit dev --source docs-kit=../docs-kit` |
+| `--port number` | `number` | Vite's default (`5173` for `dev`, `4173` for `preview`) | Port for `dev` and `preview`. Fails if the port is taken | `docs-kit dev --port 5190` |
 
 ## Files
 
@@ -36,3 +71,7 @@ Every command except `help` also loads every page, so `lock` catches broken link
 | `dist/` | The built site |
 
 Fetched repositories are cached in `.docs-kit/cache/` by commit, so later builds of the same lock do not download them again.
+
+---
+
+[Index](../README.md) · Previous: [`docs.config.ts`](04-docs-config.md) · Next: [Errors](06-errors.md)

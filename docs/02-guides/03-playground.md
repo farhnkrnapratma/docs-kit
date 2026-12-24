@@ -1,6 +1,11 @@
-# Playgrounds
+# Build a playground
 
 A playground is a full-screen page with source on one side and output on the other, like the [pelers playground](https://pelers.fkp.my.id/playground). `PlaygroundShell` from docs-ui draws the frame; you fill in the editor, the output and the controls.
+
+## Prerequisites
+
+- An app set up as in [Install the packages](../01-getting-started/01-install.md), with `@mdrs/editor` from [Add an editor](02-editor.md).
+- A renderer that turns the source into output. The example uses [pelers](https://pelers.fkp.my.id) (`bun add @farhnkrnapratma/pelers`), which renders Mermaid to SVG.
 
 ## What the shell provides
 
@@ -10,7 +15,7 @@ A playground is a full-screen page with source on one side and output on the oth
 - A status bar for messages and errors.
 - `id="main"` on the content, so the skip link works.
 
-## Example
+## 1. Write the page
 
 This is a trimmed version of the pelers playground, which renders Mermaid to SVG. The renderer is WebAssembly, so it loads after the page mounts:
 
@@ -62,7 +67,7 @@ The output region is focusable so keyboard users can scroll it. Only put SVG or 
 
 Other snippets: `options` fills the Options menu, `actions` goes in the header, and `sourceActions` and `outputActions` go in each pane's header, for buttons such as copy, download and share. The [docs-ui reference](../03-reference/01-docs-ui.md#playgroundshell) lists every prop.
 
-## Lay out the page
+## 2. Hide the site chrome
 
 A playground usually fills the window, so render it without the site header and footer. The sites do it in the root layout:
 
@@ -73,3 +78,20 @@ A playground usually fills the window, so render it without the site header and 
     <!-- header, children, footer -->
 {/if}
 ```
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| The status bar stays on "Loading the renderer…" | The renderer's WebAssembly did not load. Check the console for a CSP error and add `'wasm-unsafe-eval'` |
+| The split resets on every visit | Give each playground its own `storageKey`; two playgrounds with the same key share one split |
+| axe reports `scrollable-region-focusable` | The output region needs `tabindex="0"` and an `aria-label`, as in the example |
+
+## Next steps
+
+- [Change the theme](04-theming.md) so the output follows the reader's colours.
+- [Keep pages accessible](05-accessibility.md) and test the playground with axe.
+
+---
+
+[Index](../README.md) · Previous: [Add an editor](02-editor.md) · Next: [Change the theme](04-theming.md)

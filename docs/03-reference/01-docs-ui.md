@@ -88,6 +88,28 @@ See [Playgrounds](../02-guides/03-playground.md).
 - `groupBySection(links)`: `[section, links][]` in first-seen order.
 - `clampSplit(value, min = 0.2, max = 0.8)`: keeps a split ratio in range.
 
+```ts
+import { clampSplit, groupBySection, isCurrentPath } from '@farhnkrnapratma/docs-ui/layout/navigation.ts';
+
+isCurrentPath('/docs', '/docs/guides/theming');
+isCurrentPath('/', '/docs');
+groupBySection([
+    { href: '/a', label: 'A', section: 'Start' },
+    { href: '/b', label: 'B', section: 'Guides' },
+    { href: '/c', label: 'C', section: 'Start' }
+]).map(([section, links]) => [section, links.map(link => link.label)]);
+clampSplit(0.95);
+```
+
+Output:
+
+```text
+true
+false
+[["Start",["A","C"]],["Guides",["B"]]]
+0.8
+```
+
 ## Components
 
 | Component | Main props |
@@ -120,6 +142,10 @@ All stores are Svelte 5 runes objects; read their properties in markup or `$deri
 
 ## Utilities
 
-- `cn(...classes)` joins strings, arrays and `{ class: condition }` objects; when two classes set the same property group, such as `display` or `overflow`, the later one wins.
+- `cn(...classes)` joins strings, arrays and `{ class: condition }` objects; when two classes set the same property group, such as `display` or `overflow`, the later one wins. `cn('px-2 block', { hidden: true, 'text-fg': false }, ['rounded'])` returns `px-2 hidden rounded`: `hidden` replaces `block`, and `text-fg` is left out.
 - Attachments for `{@attach}`: `autoResize(value)` for textareas, `portal(target)`, `focusScope(scope)`, `popoverPosition(options)`, `shortcut(params)`.
-- `themeColors(scheme)` and `themeToken(name, scheme)` read colours of a scheme in script, for example for a canvas.
+- `themeColors(scheme)` and `themeToken(name, scheme)` read colours of a scheme in script, for example for a canvas. [Change the theme](../02-guides/04-theming.md#read-colours-in-script) shows their output.
+
+---
+
+[Index](../README.md) · Previous: [Reference](README.md) · Next: [`@mdrs/dom`](02-mdrs-dom.md)

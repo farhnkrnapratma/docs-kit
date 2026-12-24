@@ -10,3 +10,7 @@ docs-kit is licensed under either of the [Apache License, Version 2.0](../../LIC
 Every file states its licence in an `SPDX-License-Identifier` header, and the repository follows the [REUSE](https://reuse.software) specification, so `reuse lint` lists the licence of each file.
 
 `SiteHeader` uses `AccessibilitySelect`, so a site that renders `SiteHeader` includes AGPL-3.0 code. If that does not suit your project, build your own header from the MIT or Apache-2.0 components.
+
+---
+
+[Index](../README.md) · Previous: [How docs-kit works](01-how-it-works.md)
