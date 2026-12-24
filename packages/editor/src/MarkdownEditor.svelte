@@ -20,6 +20,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     import EditorBlocksMenu from './EditorBlocksMenu.svelte';
     import { EditorPreferences } from './preferences.svelte';
     import { editorProblems, problemLines, type EditorProblem } from './problems';
+    import { languageState, loadLanguage } from './languageState.svelte';
     import { outline as documentOutline, type OutlineEntry } from './language';
 
     interface Props {
@@ -55,7 +56,10 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     }: Props = $props();
 
     const preferences = new EditorPreferences();
-    onMount(() => preferences.load());
+    onMount(() => {
+        preferences.load();
+        loadLanguage().catch(console.error);
+    });
 
     let activeTab = $state<'editor' | 'preview'>('editor');
     let previewHtml = $state('');
@@ -71,6 +75,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
     $effect(() => {
         const content = value || '';
+        if (!languageState.ready) return;
         const timer = setTimeout(() => {
             problems = editorProblems(content);
             outline = documentOutline(content);

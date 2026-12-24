@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-import { analyze } from '@mdrs/language-server';
+import { analyze } from '@mdrs/core/language';
+import { languageState } from './languageState.svelte';
 
 export type ProblemSeverity = 'error' | 'warning';
 
@@ -14,11 +15,11 @@ export interface EditorProblem {
 }
 
 export function editorProblems(text: string): EditorProblem[] {
+    if (!languageState.ready) return [];
     return analyze(text).diagnostics.map(diagnostic => ({
         line: diagnostic.range.start.line + 1,
         column: diagnostic.range.start.character + 1,
-        message:
-            typeof diagnostic.message === 'string' ? diagnostic.message : diagnostic.message.value,
+        message: diagnostic.message,
         severity: diagnostic.severity === 1 ? 'error' : 'warning'
     }));
 }
