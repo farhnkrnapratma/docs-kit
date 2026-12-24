@@ -119,7 +119,7 @@ built 20 page(s) into dist/
 
 The build stops, instead of publishing a broken site, when:
 
-- a link points to a page or file that does not exist, or outside the repository;
+- a link points to a page or file that does not exist, to a heading the page does not have, or outside the repository;
 - a page has no title;
 - two pages end up at the same address;
 - `docs.lock.json` is missing a source, or a source's `repo`, `ref` or `dir` changed since it was locked.
@@ -166,6 +166,7 @@ The local copy includes files you have not committed yet. Pages are read when th
 | `no docs.config.ts in <folder>` | Run the command in the folder that holds `docs.config.ts` |
 | `<name> is not locked: run docs-kit lock --update` | You added a source after the last lock. Run `docs-kit lock --update` and commit `docs.lock.json` |
 | `docs/README.md: 02-guides/09-missing.md does not exist` | Fix the link in the documented repository. With the lock, the fix reaches the site after `lock --update` |
+| `docs/README.md: 01-install.md#install-with-bun points to a missing heading` | The page has no heading with that id. Copy the id from the heading's link on the built page, or rename the heading |
 | `docs/02-guides/02-editor.md has no title: add a # heading or a title in front matter` | Give the page a `# Heading` or a `title:` |
 | `git -C <path> log … failed: fatal: bad revision 'HEAD'` with `--source` | The local folder is a Git repository without commits. Commit once, or point `--source` at a real checkout |
 
