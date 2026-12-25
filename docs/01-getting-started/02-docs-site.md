@@ -147,7 +147,7 @@ Pages are `.md` or `.mdrs` files rendered as [MDRS](https://mdrs.fkp.my.id), whi
   # Theming
   ```
 
-- **Links.** Link to other pages by their file path, as you would on GitHub: `[Theming](02-guides/01-theming.md)`. docs-kit turns it into the page address. A link to another file in the repository becomes a GitHub link at the locked commit, and images and other files inside `docs/` are copied into the site.
+- **Links.** Link to other pages by their file path, as you would on GitHub: `[Theming](02-guides/04-theming.md)`. docs-kit turns it into the page address. A link to another file in the repository becomes a GitHub link at the locked commit, and images and other files inside `docs/` are copied into the site.
 
 ## Work on the docs before you push them
 
