@@ -16,6 +16,7 @@
             "!**/.svelte-kit",
             "!**/*.md",
             "!tests/fixtures",
+            "!scripts/release-gate*.ts",
             "!tests/__snapshots__",
             "!**/skills-lock.json",
             "!.claude/skills/graphify",
