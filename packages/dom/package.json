@@ -27,7 +27,7 @@
     "files": ["src"],
     "dependencies": {
         "@farhnkrnapratma/docs-ui": "workspace:^",
-        "@farhnkrnapratma/pelers": "^1.0.0-alpha4",
+        "@farhnkrnapratma/pelers": "^0.1.0-alpha.1",
         "@lucide/svelte": "^1.94.0",
         "@mdrs/core": "^0.1.0-alpha.1",
         "d3-scale": "^4.0.3",
