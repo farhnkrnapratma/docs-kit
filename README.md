@@ -66,5 +66,6 @@ bun add @farhnkrnapratma/docs-ui @mdrs/dom @mdrs/core
 ## Contributing, security and license
 
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to build, test and submit changes.
+- Code of conduct: everyone taking part in this project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 - Security: report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
 - License: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option, except `NavMenu`, `Badge` and `AccessibilitySelect` in `@farhnkrnapratma/docs-ui`, which are under [AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt), and the Paper Mono and Martian Mono fonts, under [OFL-1.1](LICENSES/OFL-1.1.txt). [Licensing](docs/04-explanation/02-license.md) explains what that means for your site.
